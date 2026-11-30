@@ -10,6 +10,8 @@ Python 3, sans dépendance. Il lit ton jeton dans `~/.config/codingame/token`.
 | `python outils/cg.py test puzzle <pretty_id> <fichier> --testcase 3` | Une partie de test sur un cas, avec son score |
 | `python outils/cg.py tests puzzle <pretty_id> <fichier>` | Tous les cas de test d'un puzzle, et le total |
 | `python outils/cg.py test challenge <public_id> <fichier> --opponents default` | Une partie de test en compétition |
+| `python outils/cg.py test puzzle code-a-la-mode <fichier> --opponents default,default` | Une partie d'un jeu multijoueur : un adversaire par joueur en plus de toi (ici 2) ; affiche les scores et ta place |
+| `python outils/cg.py test puzzle <pretty_id> <fichier> --replay <game_id>` | Rejoue la même partie (carte, clients, adversaires) avec ce code : pour comparer deux versions sans le bruit d'une partie à l'autre |
 | `python outils/cg.py submit puzzle <pretty_id> <fichier> --strip-comments` | Soumet le fichier (commentaires `//` retirés) |
 | `python outils/cg.py progress puzzle <pretty_id>` | Meilleur score et rang (peut être en retard sur le site) |
 

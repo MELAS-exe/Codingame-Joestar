@@ -7,6 +7,7 @@ Exemples :
   python outils/cg.py test puzzle codingame-sponsored-contest bots/Player_v3.java --testcase 1
   python outils/cg.py tests puzzle codingame-sponsored-contest bots/Player_v3.java          (tous les cas de test)
   python outils/cg.py test challenge <public_id> bots/bot.py --opponents default
+  python outils/cg.py test puzzle code-a-la-mode bots/Player_v1.java --opponents default,default   (jeu à 3)
   python outils/cg.py submit puzzle codingame-sponsored-contest bots/Player_v3.java --strip-comments
   python outils/cg.py progress puzzle codingame-sponsored-contest
 """
@@ -88,10 +89,14 @@ def language(path, given):
 
 def play(args, testcase=None):
     body = {"language": language(args.file, args.language), "code": load_code(args.file, args.strip_comments)}
-    if args.kind == "puzzle":
-        body["testcase"] = testcase if testcase is not None else args.testcase
-    else:
-        body["opponents"] = args.opponents.split(",")
+    testcase = testcase if testcase is not None else args.testcase
+    if args.kind == "puzzle" and testcase is not None:   # optimization / code golf puzzle
+        body["testcase"] = testcase
+    else:   # multiplayer game: as many opponents as the game needs, e.g. default,default
+        if args.replay:   # the same game (map, customers, opponents, seats) with this code
+            body["replay_game_id"] = args.replay
+        else:
+            body["opponents"] = args.opponents.split(",")
     d = call("POST", base(args.kind, args.id) + "/test-games?wait=30&format=json", body)
     if d.get("status") not in ("done", "failed") or isinstance(d.get("log"), str):
         if d.get("test_game_id"):
@@ -103,8 +108,17 @@ def play(args, testcase=None):
     problems = [f.get("referee", "") or f.get("summary", "") for f in frames
                 if any(w in (str(f.get("referee", "")) + str(f.get("summary", ""))).lower()
                        for w in ("timeout", "timed out", "in time", "invalid", "error"))]
-    return {"score": log.get("metadata", {}).get("score"), "turns": max(0, len(frames) - 1),
-            "problem": problems[0][:150] if problems else None, "log": log, "ranks": log.get("ranks")}
+    score = log.get("metadata", {}).get("score")
+    ranks = log.get("ranks")
+    if score is None and log.get("scores"):   # multiplayer game: every agent's score, and our place
+        me = next((a["index"] for a in log.get("agents", []) if a.get("me")), 0)
+        score = log["scores"][me]
+        names = {a["index"]: a.get("name") for a in log.get("agents", [])}
+        ranks = "scores " + ", ".join(f"{names.get(i, i)} {s:g}" for i, s in enumerate(log["scores"]))
+        if log.get("ranking"):
+            ranks += f" ; place {log['ranking'][me] + 1}/{len(log['scores'])}"
+    return {"score": score, "turns": max(0, len(frames) - 1),
+            "problem": problems[0][:150] if problems else None, "log": log, "ranks": ranks}
 
 
 def main():
@@ -114,8 +128,9 @@ def main():
     ap.add_argument("id", help="le pretty_id du puzzle ou le public_id de la compétition")
     ap.add_argument("file", nargs="?", help="le fichier du bot")
     ap.add_argument("--language", help="Java, Python3, C++... (sinon d'après l'extension)")
-    ap.add_argument("--testcase", type=int, default=1)
-    ap.add_argument("--opponents", default="default", help="compétitions : default, boss, me, ou des agent_id")
+    ap.add_argument("--testcase", type=int, help="puzzles d'optimisation : le numéro du cas de test")
+    ap.add_argument("--opponents", default="default", help="jeux multijoueurs : default, boss, me ou des agent_id, séparés par des virgules (un par adversaire, ex. default,default)")
+    ap.add_argument("--replay", type=int, help="jeux multijoueurs : rejoue la partie de ce numéro (game_id) avec ce code, pour comparer deux versions sur la même partie")
     ap.add_argument("--strip-comments", action="store_true", help="retire les lignes de commentaire // du code envoyé")
     ap.add_argument("--save-log", help="enregistre le log JSON de la partie dans ce fichier (test seulement)")
     args = ap.parse_args()
@@ -145,7 +160,7 @@ def main():
         return
     if args.command == "test":
         r = play(args)
-        print(f"score {r['score']}, {r.get('turns')} tours" + (f", ranks {r['ranks']}" if r.get("ranks") else "")
+        print(f"score {r['score']}, {r.get('turns')} tours" + (f", partie {r['log']['game_id']}" if (r.get("log") or {}).get("game_id") else "") + (f", ranks {r['ranks']}" if r.get("ranks") else "")
               + (f"  PROBLÈME : {r['problem']}" if r.get("problem") else ""))
         if args.save_log and r.get("log"):
             json.dump(r["log"], open(args.save_log, "w", encoding="utf-8"))
