@@ -1,0 +1,23 @@
+# secrets: never in the repo
+token
+*.token
+.env
+cookies*
+**/codingame/token
+
+# build and run outputs
+*.class
+__pycache__/
+*.pyc
+target/
+build/
+out/
+runs/
+*.log.tmp
+
+# editors and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

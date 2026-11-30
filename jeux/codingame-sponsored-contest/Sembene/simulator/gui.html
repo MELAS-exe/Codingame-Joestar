@@ -1,0 +1,1413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maze Bot Simulator</title>
+<style>
+  :root {
+    --bg: #f3f4f7; --panel: #ffffff; --panel-2: #f7f8fa; --text: #1b2130; --muted: #646d7e; --line: #e3e6ec;
+    --accent: #3b6fe0; --accent-soft: #e8eefc; --accent-text: #ffffff; --good: #1d8a4e; --bad: #c8372d; --warn: #a76400;
+    --wall: #2f4a8a; --floor: #eef1f6; --dot: #b9852b; --me: #e3a600;
+    --chase: #d33b3b; --flee: #2f8fd8; --target: #8a55c9; --fog: #c3c8d2;
+    --shadow: 0 1px 2px rgba(20, 28, 45, .06), 0 4px 14px rgba(20, 28, 45, .05);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1217; --panel: #171b22; --panel-2: #1d222b; --text: #e7eaf0; --muted: #98a1b3; --line: #2a303b;
+      --accent: #6b9bf7; --accent-soft: #1f2a40; --accent-text: #0b1020; --good: #4cc483; --bad: #f2706a; --warn: #e6a43b;
+      --wall: #3a5bb0; --floor: #141820; --dot: #e0b45a; --me: #ffd24a;
+      --chase: #f2706a; --flee: #5bb4f5; --target: #b88af0; --fog: #262c36;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1217; --panel: #171b22; --panel-2: #1d222b; --text: #e7eaf0; --muted: #98a1b3; --line: #2a303b;
+    --accent: #6b9bf7; --accent-soft: #1f2a40; --accent-text: #0b1020; --good: #4cc483; --bad: #f2706a; --warn: #e6a43b;
+    --wall: #3a5bb0; --floor: #141820; --dot: #e0b45a; --me: #ffd24a;
+    --chase: #f2706a; --flee: #5bb4f5; --target: #b88af0; --fog: #262c36;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25);
+  }
+  * { box-sizing: border-box; }
+  html { scrollbar-gutter: stable; }   /* no sideways jump when a scrollbar appears */
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  svg.i { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 2;
+          stroke-linecap: round; stroke-linejoin: round; }
+  svg.i.fill { fill: currentColor; stroke: none; }
+
+  /* header */
+  header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 10px 20px;
+           background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(10px);
+           border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 16px; }
+  .brand .logo { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px;
+                 background: var(--accent); color: var(--accent-text); }
+  .brand .logo svg { width: 18px; height: 18px; }
+  .tabs { display: flex; gap: 2px; padding: 3px; background: var(--panel-2); border: 1px solid var(--line);
+          border-radius: 11px; }
+  .tab { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; color: var(--muted);
+         padding: 6px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-weight: 550; }
+  .tab:hover { color: var(--text); }
+  .tab[aria-selected="true"] { background: var(--panel); color: var(--text); box-shadow: var(--shadow); }
+  .spacer { flex: 1; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px;
+          background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); font-size: 12.5px;
+          font-family: ui-monospace, Consolas, monospace; }
+
+  /* layout */
+  main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; padding: 16px 20px; align-items: start; }
+  main.wide { grid-template-columns: minmax(0, 1fr); }
+  main.wide > aside { display: none; }
+  @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); padding: 12px 16px; }
+                              aside { order: 2; position: static; } }   /* the maze stays first */
+  aside { position: sticky; top: 72px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px;
+           box-shadow: var(--shadow); }
+  .panel + .panel, .stack > * + * { margin-top: 14px; }
+  .panel h2 { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 0 0 4px; font-weight: 650; }
+  .panel h2 svg { color: var(--muted); }
+  .help { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
+  .muted { color: var(--muted); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .between { justify-content: space-between; }
+
+  /* controls */
+  label.field { display: grid; grid-template-columns: 1fr 96px; align-items: center; gap: 8px; margin: 4px 0; }
+  label.field span { overflow: hidden; text-overflow: ellipsis; font-family: ui-monospace, Consolas, monospace;
+                     font-size: 12px; color: var(--muted); }
+  label.field.changed span { color: var(--accent); font-weight: 650; }
+  label.field.changed input, label.field.changed select { border-color: var(--accent); }
+  input, select { width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+                  border-radius: 8px; padding: 6px 8px; font: inherit; outline: none; }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  input[type="checkbox"] { width: auto; accent-color: var(--accent); }
+  input[type="range"] { padding: 0; accent-color: var(--accent); background: transparent; border: 0; box-shadow: none; }
+  .inline { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+  .inline input, .inline select { width: auto; color: var(--text); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; font: inherit; font-weight: 550;
+         border-radius: 9px; padding: 7px 13px; cursor: pointer; border: 1px solid var(--line);
+         background: var(--panel); color: var(--text); transition: background .15s, border-color .15s; }
+  .btn:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.ghost { border-color: transparent; background: transparent; }
+  .btn.ghost:hover { background: var(--panel-2); }
+  .btn.icon { padding: 7px; width: 34px; height: 34px; }
+  .btn.danger { color: var(--bad); }
+  .btn:disabled { opacity: .45; cursor: default; filter: none; }
+  .settings { max-height: calc(100vh - 330px); overflow: auto; padding-right: 4px; margin-right: -4px; }
+  .switch { display: inline-flex; padding: 3px; gap: 2px; background: var(--panel-2); border: 1px solid var(--line);
+            border-radius: 10px; }
+  .switch button { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; border: 0;
+                   background: transparent; color: var(--muted); padding: 5px 10px; border-radius: 7px; cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: var(--panel); color: var(--text); box-shadow: var(--shadow); }
+
+  /* status lines keep their height, so nothing moves when a message appears */
+  .status { min-height: 20px; font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+  .error { min-height: 20px; color: var(--bad); font-size: 13px; margin-top: 6px; }
+  .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent);
+          animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good);
+          box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 60%, transparent); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+  /* the replay */
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+  /* the replay: stats on the left of the maze, legend on the right; the side panel is for the analysis */
+  .boardrow { display: grid; grid-template-columns: 150px minmax(0, 1fr) 190px; gap: 10px; align-items: start; }
+  .side-left .stats { grid-template-columns: 1fr; }
+  .side-left .stat b { font-size: 18px; }
+  .side-left .stat.wide { grid-column: auto; }
+  .side-left .stat.wide div { min-height: 56px; font-size: 12.5px; }
+  .side-left .result { font-size: 12.5px; min-height: 58px; }
+  .side-right .legend { margin-top: 0; font-size: 12px; }
+  @media (max-width: 1250px) { .boardrow { grid-template-columns: minmax(0, 1fr); }
+    .side-left .stats { grid-template-columns: repeat(4, 1fr); } .side-left .stat.wide { grid-column: span 4; } }
+  @media (max-width: 1000px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+  .board { position: relative; height: calc(100vh - 150px); min-height: 340px;
+           background: var(--panel-2); border-radius: 10px; overflow: hidden; }
+  /* centred and scaled to fit the whole maze, whatever its shape */
+  .board canvas { position: absolute; inset: 8px; margin: auto; max-width: calc(100% - 16px);
+                  max-height: calc(100% - 16px); width: auto; height: auto; display: block; border-radius: 6px; }
+  .board .empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+                  color: var(--muted); padding: 20px; }
+  .board .empty svg { width: 40px; height: 40px; stroke-width: 1.5; opacity: .6; margin-bottom: 8px; }
+  .has-game .board .empty { display: none; }
+  .controls { display: flex; align-items: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .controls .slider { flex: 1; min-width: 160px; display: flex; align-items: center; gap: 10px; }
+  .controls .turnlabel { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12.5px; min-width: 74px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { background: var(--panel-2); border-radius: 10px; padding: 9px 11px; }
+  .stat small { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; }
+  .stat small svg { width: 13px; height: 13px; }
+  .stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stat.wide { grid-column: span 2; }
+  .stat.wide div { font-weight: 600; min-height: 40px; }
+  .result { min-height: 44px; margin-top: 8px; border-radius: 10px; padding: 10px 12px; display: flex;
+            align-items: center; gap: 8px; background: var(--panel-2); color: var(--muted); }
+  .result.good { background: color-mix(in srgb, var(--good) 13%, transparent); color: var(--good); }
+  .result.bad { background: color-mix(in srgb, var(--bad) 13%, transparent); color: var(--bad); }
+  .legend { display: grid; gap: 6px; margin-top: 12px; font-size: 12.5px; }
+  .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; }
+  .swatch.sq { border-radius: 3px; }
+  .badge { display: inline-block; padding: 0 7px; border-radius: 99px; font-size: 11.5px; background: var(--panel-2);
+           border: 1px solid var(--line); margin-left: 4px; }
+
+  /* tables */
+  .tablewrap { overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+  .tablewrap.tall { height: 44vh; min-height: 220px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+  th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--panel-2); color: var(--muted); font-weight: 600; font-size: 12px; z-index: 1; }
+  th:first-child, td:first-child, .left { text-align: left; }
+  tr:last-child td { border-bottom: 0; }
+  tr.pick { cursor: pointer; }
+  tr.pick:hover td { background: var(--panel-2); }
+  tr.selected td { background: var(--accent-soft); }
+  td code { font-size: 11.5px; color: var(--muted); white-space: normal; overflow-wrap: anywhere; }
+  td.emptyrow { text-align: center; color: var(--muted); padding: 26px 10px; white-space: normal; }
+  .good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+  .pill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+  .pill svg { width: 13px; height: 13px; }
+
+  /* compare */
+  .configs { display: grid; gap: 8px; min-height: 46px; }
+  .config { display: flex; gap: 8px; align-items: center; background: var(--panel-2); border-radius: 10px; padding: 7px 8px 7px 10px; }
+  .config input { width: 170px; background: var(--panel); }
+  .config code { font-size: 12px; color: var(--muted); flex: 1; overflow-wrap: anywhere; }
+  .configs .none { color: var(--muted); font-size: 13px; padding: 12px; border: 1px dashed var(--line); border-radius: 10px; }
+  .tests { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tests label { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line);
+                 border-radius: 99px; font-size: 12.5px; cursor: pointer; background: var(--panel-2); }
+  .progress { height: 6px; background: var(--panel-2); border-radius: 99px; overflow: hidden; margin-top: 12px; }
+  .progress > div { height: 100%; background: var(--accent); width: 0; transition: width .4s ease; }
+  .verdict { min-height: 22px; margin: 10px 0 0; font-size: 13px; }
+
+  /* training */
+  .split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  @media (max-width: 1100px) { .split { grid-template-columns: minmax(0, 1fr); } }
+  pre.log { background: var(--panel-2); border-radius: 10px; padding: 8px 12px; margin: 12px 0 0; height: 96px;
+            overflow: auto; font-size: 12px; white-space: pre-wrap; color: var(--muted); }
+  #trainingStage > .stage { margin-bottom: 14px; }
+  .runs-progress { min-height: 46px; display: grid; gap: 10px; margin-top: 4px; font-size: 13px; }
+  .runs-progress .progress { margin-top: 6px; height: 8px; }
+  .runs-progress .row b { font-weight: 600; }
+  .runs-progress .eta { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .engine { margin-top: 10px; background: var(--panel-2); border-radius: 10px; padding: 10px 11px; }
+  .engine .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .engine .head b { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+  .engine .btn { padding: 4px 10px; font-size: 12.5px; }
+  .engine-moves { display: grid; gap: 4px; margin-top: 8px; min-height: 118px; font-size: 12.5px; }
+  .em { display: grid; grid-template-columns: 58px 1fr 40px 54px; align-items: center; gap: 6px; }
+  .em .bar { height: 8px; background: var(--panel); border-radius: 99px; overflow: hidden; }
+  .em .bar > div { height: 100%; background: var(--good); }
+  .em.best .name { color: var(--good); font-weight: 650; }
+  .em.bot .name { text-decoration: underline 2px var(--me); text-underline-offset: 3px; }
+  .em .pct, .em .pts { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .em.wall { opacity: .35; }
+  .engine-verdict { min-height: 36px; margin-top: 6px; font-size: 12.5px; font-weight: 600; }
+  .evalgraph { display: block; width: 100%; height: 64px; margin-top: 8px; border-radius: 8px; background: var(--panel-2);
+               cursor: pointer; }
+  .report { margin-top: 10px; background: var(--panel-2); border-radius: 10px; padding: 10px 11px; font-size: 12.5px; }
+  .report .head { display: flex; align-items: center; gap: 6px; font-weight: 650; font-size: 13px; margin-bottom: 8px; }
+  .report .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+  .report .grid div { display: flex; justify-content: space-between; gap: 6px; }
+  .report .grid span:first-child { color: var(--muted); }
+  .report .grid b { font-variant-numeric: tabular-nums; }
+  .report .accuracy { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 6px; }
+  .report .accuracy b { font-size: 26px; font-variant-numeric: tabular-nums; }
+  .report .counts { display: grid; gap: 3px; }
+  .report .counts div { display: flex; align-items: center; gap: 7px; }
+  .report .counts .n { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .report .losing { margin-top: 8px; width: 100%; justify-content: flex-start; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<!-- icons (Lucide-style strokes, drawn inline: nothing is downloaded) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-maze" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h12M9 15h12M9 3v6M15 15v6"/></symbol>
+  <symbol id="i-watch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></symbol>
+  <symbol id="i-compare" viewBox="0 0 24 24"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></symbol>
+  <symbol id="i-training" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+  <symbol id="i-ghost" viewBox="0 0 24 24"><path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-first" viewBox="0 0 24 24"><path d="M19 20 9 12l10-8zM5 19V5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M18 2l4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8M18 14l4 4-4 4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="m3 11 19-9-9 19-2-8z"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1zM12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.5M7.8 16.2a6 6 0 0 1 0-8.5M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M10 2v7.5L4.5 19A2 2 0 0 0 6.3 22h11.4a2 2 0 0 0 1.8-3L14 9.5V2M8.5 2h7M7 16h10"/></symbol>
+</svg>
+
+<header>
+  <div class="brand"><span class="logo"><svg class="i"><use href="#i-maze"/></svg></span>Maze Bot Simulator</div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-view="watch"><svg class="i"><use href="#i-watch"/></svg>Watch a game</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="compare"><svg class="i"><use href="#i-compare"/></svg>Compare settings</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="training"><svg class="i"><use href="#i-training"/></svg>Training</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="patterns"><svg class="i"><use href="#i-shield"/></svg>Patterns</button>
+  </nav>
+  <div class="spacer"></div>
+  <span class="chip" id="botPath" title="The bot these games use">bots/</span>
+  <button class="btn ghost icon" id="themeBtn" title="Light or dark theme" aria-label="Light or dark theme">
+    <svg class="i"><use id="themeIcon" href="#i-moon"/></svg></button>
+</header>
+
+<main>
+  <aside>
+    <section class="panel">
+      <div class="row between">
+        <h2><svg class="i"><use href="#i-sliders"/></svg>Bot settings</h2>
+        <button class="btn ghost" id="resetBtn" title="Back to the values in the bot's file"><svg class="i"><use href="#i-reset"/></svg>Reset</button>
+      </div>
+      <p class="help">Read from the bot's file (the newest version in bots/), which is never modified. Changed values are highlighted.</p>
+      <div class="settings" id="settings"></div>
+    </section>
+    <section class="panel">
+      <h2><svg class="i"><use href="#i-ghost"/></svg>Ghosts</h2>
+      <p class="help">As measured: each ghost chases, flees or heads for a fixed cell, as often as it did in our CodinGame games.</p>
+      <select id="ghostModel">
+        <option value="">As measured in the logs</option>
+        <option value="chase">All chase me</option>
+      </select>
+      <label class="field" id="chaseField" hidden><span>Chance to chase</span>
+        <input id="chase" type="number" min="0" max="1" step="0.05" value="0.9"></label>
+    </section>
+  </aside>
+
+  <section id="watch" class="stack">
+    <div class="panel stage" id="stage">
+      <div>
+        <div class="boardrow">
+          <div class="side-left">
+            <div class="stats">
+              <div class="stat"><small><svg class="i"><use href="#i-clock"/></svg>Turn</small><b id="sTurn">–</b></div>
+              <div class="stat"><small><svg class="i"><use href="#i-star"/></svg>Score</small><b id="sScore">–</b></div>
+              <div class="stat"><small><svg class="i"><use href="#i-move"/></svg>Move</small><b id="sMove">–</b></div>
+              <div class="stat"><small><svg class="i"><use href="#i-timer"/></svg>Bot time</small><b id="sMs">–</b></div>
+              <div class="stat wide"><small><svg class="i"><use href="#i-shield"/></svg>How sure the move is</small>
+                <div id="sSafety" class="muted">–</div></div>
+            </div>
+            <div class="result" id="sResult">No game yet</div>
+          </div>
+          <div class="board">
+            <canvas id="board" width="10" height="10" aria-label="Maze replay"></canvas>
+            <div class="empty"><div><svg class="i"><use href="#i-maze"/></svg><div>Pick a test and press <b>Play this game</b>,<br>or watch a game from the Training tab.</div></div></div>
+          </div>
+          <div class="side-right">
+            <div class="legend" id="legend"></div>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="btn icon" id="startBtn" title="First turn" aria-label="First turn"><svg class="i"><use href="#i-first"/></svg></button>
+          <button class="btn icon" id="backBtn" title="Previous turn" aria-label="Previous turn"><svg class="i"><use href="#i-back"/></svg></button>
+          <button class="btn primary icon" id="pauseBtn" title="Play or pause (space)" aria-label="Play or pause">
+            <svg class="i fill"><use id="pauseIcon" href="#i-play"/></svg></button>
+          <button class="btn icon" id="stepBtn" title="Next turn" aria-label="Next turn"><svg class="i"><use href="#i-next"/></svg></button>
+          <div class="slider"><input id="turnSlider" type="range" min="0" max="0" value="0" aria-label="Turn">
+            <span class="turnlabel" id="turnLabel">– / –</span></div>
+          <select id="speed" style="width:auto" title="Replay speed">
+            <option value="2">2 turns/s</option><option value="8">8 turns/s</option>
+            <option value="20" selected>20 turns/s</option><option value="60">60 turns/s</option></select>
+          <select id="dangerMode" style="width:auto" title="Danger map: the chance that a ghost is on each cell, as the bot (V8) computes it">
+            <option value="off">Danger: off</option>
+            <option value="1">Danger in 1 turn</option><option value="3">Danger in 3 turns</option>
+            <option value="5">Danger in 5 turns</option><option value="10">Danger in 10 turns</option>
+            <option value="max10" selected>Danger: most in the next 10</option></select>
+          <div class="switch" role="group" aria-label="Map shown"
+               title="Key V switches. Bot's view: cells it has seen, and cells it fills in from the maze's symmetry">
+            <button type="button" data-mode="god" aria-pressed="true"><svg class="i"><use href="#i-eye"/></svg>God view</button>
+            <button type="button" data-mode="bot" aria-pressed="false"><svg class="i"><use href="#i-bot"/></svg>Bot's view</button>
+          </div>
+        </div>
+        <canvas class="evalgraph" id="evalGraph" width="900" height="64"
+                title="Engine: chance to survive the next 60 turns with the bot's move (yellow) and with the best move (green). Red marks: mistakes and blunders. Click to go to a turn."></canvas>
+      </div>
+      <div>
+        <div class="engine">
+          <div class="head"><b><svg class="i"><use href="#i-cpu"/></svg>Engine</b>
+            <button class="btn" id="analyzeBtn" disabled>Analyze this game</button></div>
+          <div class="status" id="engineStatus">Knows the true maze and ghost rules: scores every move by 60-turn playouts.</div>
+          <div class="engine-moves" id="engineMoves"></div>
+          <div class="engine-verdict" id="engineVerdict"></div>
+        </div>
+        <div class="report" id="report" hidden>
+          <div class="head"><svg class="i"><use href="#i-list"/></svg>Game report</div>
+          <div class="grid" id="reportStats"></div>
+          <div id="reportEngine"></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="row">
+        <label class="inline">Test <select id="test"></select></label>
+        <label class="inline">Game <input id="seed" type="number" value="1" min="1" style="width:90px"></label>
+        <button class="btn primary" id="playBtn"><svg class="i fill"><use href="#i-play"/></svg>Play this game</button>
+        <button class="btn" id="randomBtn" title="Another random game"><svg class="i"><use href="#i-shuffle"/></svg>Another game</button>
+        <span class="status" id="gameStatus"></span>
+      </div>
+      <div class="error" id="gameError"></div>
+    </div>
+  </section>
+
+  <section id="compare" class="stack" hidden>
+    <div class="panel">
+      <h2><svg class="i"><use href="#i-list"/></svg>Configurations to compare</h2>
+      <p class="help">Each configuration is the bot with some settings changed. Set the values on the left, then add them here.</p>
+      <div class="configs" id="configs"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="addConfigBtn"><svg class="i"><use href="#i-plus"/></svg>Add the current settings</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2><svg class="i"><use href="#i-flask"/></svg>Games</h2>
+      <p class="help">The tests to play, and how many games on each.</p>
+      <div class="tests" id="testChecks"></div>
+      <div class="row" style="margin-top:12px">
+        <label class="inline">Games per test <input id="games" type="number" value="20" min="1" max="200" style="width:80px"></label>
+        <button class="btn primary" id="runBtn"><svg class="i fill"><use href="#i-play"/></svg>Run</button>
+        <button class="btn danger" id="stopBtn" disabled><svg class="i"><use href="#i-stop"/></svg>Stop</button>
+        <span class="status" id="runStatus"></span>
+      </div>
+      <div class="progress"><div id="bar"></div></div>
+      <div class="error" id="runError"></div>
+    </div>
+    <div class="panel" id="resultsPanel">
+      <h2><svg class="i"><use href="#i-compare"/></svg>Results</h2>
+      <p class="help">Mean score per test (2 points per new cell; CodinGame's extra ~100 isn't simulated).
+        "± range" is the 95% range of the total: two totals whose ranges overlap may not really differ.</p>
+      <div class="tablewrap"><table id="results"><tr><td class="emptyrow">Run a comparison to see results here.</td></tr></table></div>
+      <p class="verdict" id="verdict"></p>
+    </div>
+  </section>
+
+  <section id="training" hidden>
+    <div id="trainingStage"></div>
+    <div class="panel">
+      <h2><svg class="i"><use href="#i-rocket"/></svg>Run a training</h2>
+      <p class="help">Tries settings automatically (tune.py) on tests 1–5, 8 and 9, with the newest bot in bots/ as it is.
+        Every game is saved, so you can watch any of them below; my comparison runs show up here too. While it runs,
+        avoid big comparisons: they share the processor and slow the bot down.</p>
+      <div class="row">
+        <label class="inline">Hours <input id="tHours" type="number" value="1" min="0.1" max="48" step="0.5" style="width:70px"></label>
+        <label class="inline">Games per test <input id="tGames" type="number" value="6" min="1" max="50" style="width:64px"></label>
+        <label class="inline" title="A different number on each laptop">Worker <input id="tWorker" type="number" value="1" min="1" max="99" style="width:60px"></label>
+        <button class="btn primary" id="tStart"><svg class="i fill"><use href="#i-play"/></svg>Start</button>
+        <button class="btn danger" id="tStop" disabled><svg class="i"><use href="#i-stop"/></svg>Stop</button>
+        <span class="status" id="tStatus"></span>
+      </div>
+      <div class="error" id="tError"></div>
+      <div class="runs-progress" id="tProgress"><div class="muted">Nothing playing right now.</div></div>
+      <pre class="log" id="tLog">The training's messages appear here.</pre>
+    </div>
+    <div class="split" style="margin-top:14px">
+      <div class="panel">
+        <div class="row between">
+          <h2><svg class="i"><use href="#i-list"/></svg>Candidates</h2>
+          <div class="row">
+            <select id="tRun" style="width:auto;max-width:330px"></select>
+            <select id="tSort" style="width:auto"><option value="new">Newest first</option><option value="best">Best first</option></select>
+          </div>
+        </div>
+        <p class="help">Total on the training tests. Click a candidate to see its games.</p>
+        <div class="tablewrap tall"><table id="tCands"></table></div>
+      </div>
+      <div class="panel">
+        <div class="row between">
+          <h2 id="tGamesTitle"><svg class="i"><use href="#i-watch"/></svg>Games</h2>
+          <label class="inline" title="Keep playing the newest finished game"><input type="checkbox" id="tFollow">
+            <svg class="i"><use href="#i-radio"/></svg>Follow live</label>
+        </div>
+        <p class="help">Click a game to watch it. Replays are exact: the same moves and the same ghosts.</p>
+        <div class="tablewrap tall"><table id="tGamesTable"><tr><td class="emptyrow">Pick a candidate.</td></tr></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="patterns" hidden>
+    <div id="patternsStage"></div>
+    <div class="panel">
+      <h2><svg class="i"><use href="#i-shield"/></svg>Catch patterns</h2>
+      <p class="help">Why the bot gets caught (<code>patterns.py</code>). For every catch: the <b>point of no return</b>,
+        the last turn when some sequence of moves still escaped the ghosts for 15 turns (with the exact ghosts), and
+        what made the bot take the fatal move there: a ghost it modelled wrong, a mode switch, no safe move left, or a
+        search that said safe. Catches with the same cause and the same confusion form a pattern.</p>
+      <div id="pSummary" class="muted">No analysis yet: run <code>python patterns.py play</code>, then
+        <code>python patterns.py analyse</code>.</div>
+    </div>
+    <div class="split" style="margin-top:14px">
+      <div class="panel">
+        <h2><svg class="i"><use href="#i-list"/></svg>Patterns</h2>
+        <p class="help">Most frequent first. Click a pattern to see its catches.</p>
+        <div class="tablewrap tall"><table id="pList"></table></div>
+      </div>
+      <div class="panel">
+        <h2 id="pExTitle"><svg class="i"><use href="#i-watch"/></svg>Catches</h2>
+        <p class="help">Click a catch: the replay opens paused at its point of no return. Step forward to watch the
+          trap close; the safety line under the board says what the bot believed.</p>
+        <div class="tablewrap tall"><table id="pExamples"><tr><td class="emptyrow">Pick a pattern.</td></tr></table></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let INFO = null, defaults = {}, game = null, frame = 0, timer = null, configs = [], batchTimer = null;
+const icon = (name, fill) => `<svg class="i${fill ? " fill" : ""}"><use href="#i-${name}"/></svg>`;
+// replace an element's content only when it changed: no flicker, and clicks and scroll positions survive
+function setHTML(el, html) { if (el._html !== html) { el.innerHTML = html; el._html = html; } }
+function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
+function showError(id, message) { setText($(id), message || ""); }
+
+// ---------- theme
+(function () {
+  let saved = null;
+  try { saved = localStorage.getItem("sim-theme"); } catch (e) {}
+  if (saved) document.documentElement.dataset.theme = saved;
+  const isDark = () => getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() === "#0f1217";
+  const syncIcon = () => $("themeIcon").setAttribute("href", isDark() ? "#i-sun" : "#i-moon");
+  syncIcon();
+  $("themeBtn").onclick = () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("sim-theme", next); } catch (e) {}
+    syncIcon();
+    if (game) draw();
+  };
+})();
+
+// ---------- tabs
+// the replay stage is shared: it moves into the tab that shows a game
+const watchHome = $("stage").parentNode;
+function showView(view) {
+  document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", t.dataset.view === view));
+  for (const v of ["watch", "compare", "training", "patterns"]) $(v).hidden = v !== view;
+  document.querySelector("main").classList.toggle("wide", view === "training" || view === "patterns");
+  if (view === "training") { $("trainingStage").append($("stage")); pollTraining(); }
+  else if (view === "patterns") { $("patternsStage").append($("stage")); loadPatterns(); }
+  else if (view === "watch") watchHome.append($("stage"));
+  if (game) draw();
+}
+document.querySelectorAll(".tab").forEach((tab) => tab.onclick = () => showView(tab.dataset.view));
+
+// ---------- settings form
+function settingInput(c) {
+  if (c.type === "boolean") {
+    const s = document.createElement("select");
+    s.innerHTML = '<option>true</option><option>false</option>';
+    s.value = c.value;
+    return s;
+  }
+  const i = document.createElement("input");
+  i.value = c.value;
+  i.inputMode = c.type === "double" ? "decimal" : "numeric";
+  return i;
+}
+function buildSettings() {
+  const box = $("settings");
+  box.innerHTML = "";
+  for (const c of INFO.constants) {
+    if (c.name === "FAR") continue;   // an internal "unreachable" marker, not a setting
+    defaults[c.name] = c.value;
+    const label = document.createElement("label");
+    label.className = "field";
+    label.title = c.comment || c.name;
+    const name = document.createElement("span");
+    name.textContent = c.name;
+    const input = settingInput(c);
+    input.dataset.name = c.name;
+    input.oninput = input.onchange = () => label.classList.toggle("changed", input.value.trim() !== defaults[c.name]);
+    label.append(name, input);
+    box.append(label);
+  }
+}
+function currentSettings() {
+  const out = {};
+  document.querySelectorAll("#settings [data-name]").forEach((i) => {
+    if (i.value.trim() !== defaults[i.dataset.name]) out[i.dataset.name] = i.value.trim();
+  });
+  return out;
+}
+$("resetBtn").onclick = () => {
+  document.querySelectorAll("#settings [data-name]").forEach((i) => { i.value = defaults[i.dataset.name]; i.oninput(); });
+};
+$("ghostModel").onchange = () => { $("chaseField").hidden = $("ghostModel").value !== "chase"; };
+const chaseValue = () => $("ghostModel").value === "chase" ? $("chase").value : null;
+
+// ---------- api
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" },
+                                       body: JSON.stringify(body) } : {});
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+
+// ---------- watch a game
+const RULE_NAMES = { chase: "chases you", flee: "flees from you", target: "heads for a fixed cell" };
+function testById(id) { return INFO.tests.find((t) => t.id === +id); }
+
+async function playGame() {
+  stopTimer();
+  showError("gameError", "");
+  $("playBtn").disabled = true;
+  setHTML($("gameStatus"), '<span class="spin"></span>Playing the game…');
+  try {
+    const g = await api("/api/game", { test: +$("test").value, seed: +$("seed").value,
+                                       settings: currentSettings(), chase: chaseValue() });
+    g.test = +$("test").value;
+    g.chaseUsed = chaseValue();
+    showGame(g);
+  } catch (e) {
+    showError("gameError", e.message);
+  } finally {
+    setHTML($("gameStatus"), "");
+    $("playBtn").disabled = false;
+  }
+}
+
+function showGame(g) {
+  stopTimer();
+  game = g;
+  prepare();
+  $("stage").classList.add("has-game");
+  frame = 0;
+  $("turnSlider").max = game.frames.length - 1;
+  showFrame();
+  startTimer();
+}
+
+function prepare() {
+  // score after each frame, and the cells eaten up to it
+  const start = game.start.join(","), eaten = new Set();
+  game.eatenAt = [];
+  game.scoreAt = game.frames.map((f, i) => {
+    const key = f.me.join(",");
+    if (i > 0 && key !== start && !eaten.has(key)) { eaten.add(key); game.eatenAt[i] = key; }
+    return 2 * eaten.size;
+  });
+  // what the bot has seen, turn by turn: its cells, the 4 cells around them, every cell a ghost stood on
+  const W = game.width, H = game.height;
+  game.seenAt = new Array(W * H).fill(Infinity);
+  game.frames.forEach((f, i) => {
+    const mark = (x, y) => { const c = y * W + x; if (game.seenAt[c] > i) game.seenAt[c] = i; };
+    mark(f.me[0], f.me[1]);
+    for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) mark((f.me[0] + dx + W) % W, (f.me[1] + dy + H) % H);
+    f.ghosts.forEach((g) => mark(g[0], g[1]));
+  });
+  const t = testById(game.test);
+  // validator-like games may have more ghosts than the test: the extra ones are drawn as chasers
+  game.behaviour = Array.from({ length: game.frames[0].ghosts.length }, (_, i) => t.behaviour[i] || { rule: "chase", follow: 1 });
+  const item = (swatch, text) => `<div><span class="swatch ${swatch.sq ? "sq" : ""}" style="${swatch.css}"></span>${text}</div>`;
+  setHTML($("legend"),
+    item({ css: "background:var(--me)" }, "You") +
+    item({ css: "background:var(--dot)" }, "Cell not eaten yet") +
+    (game.frames.some((f) => f.path) ? item({ css: "background:var(--accent)" }, "Path the bot plans this turn") +
+      item({ css: "background:var(--bad)" }, "Planned through a cell that is really a wall") : "") +
+    (game.frames.some((f) => f.ghost_paths) ? item({ css: "background:transparent;border:2px dotted var(--muted)" },
+      "Where the bot expects each ghost to go (dotted, ghost's colour)") : "") +
+    (game.frames.some((f) => f.escape) ? item({ css: "background:var(--good)" }, "Escape route the safety check found for this move") +
+      item({ css: "background:transparent;border:2px solid var(--muted)" }, "Each ghost's projection along it (thin, ghost's colour; dot = where it ends)") +
+      item({ css: "background:transparent;border:2px solid var(--warn)" }, "Closest a ghost comes to the escape route (cells apart)") : "") +
+    item({ css: "background:rgba(230,60,60,.7)", sq: 1 }, "Danger: the chance a ghost is there (stronger red, higher chance)") +
+    item({ css: "background:var(--fog)", sq: 1 }, 'Not known to the bot <span class="muted">(bot\'s view)</span>') +
+    item({ css: "background:var(--wall);opacity:.45", sq: 1 }, "Wall it guesses from the symmetry") +
+    game.behaviour.map((b, g) => {
+      const rule = game.chaseUsed != null ? "chase" : b.rule;
+      const pct = game.chaseUsed != null ? Math.round(game.chaseUsed * 100) : Math.round(b.follow * 100);
+      return item({ css: `background:var(--${rule})` }, `Ghost ${g} ${RULE_NAMES[rule]}<span class="badge">${pct}%</span>`);
+    }).join(""));
+}
+
+function color(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+// the cell that (x, y) mirrors, for each symmetry the bot can trust (same as mirror() in the bot, V7 and later)
+function mirrorCell(s, x, y, W, H) {
+  if (s === "left-right") return y * W + (W - 1 - x);
+  if (s === "top-bottom") return (H - 1 - y) * W + x;
+  if (s === "rotation") return (H - 1 - y) * W + (W - 1 - x);
+  if (s === "diagonal") return x * W + y;
+  return (W - 1 - x) * W + (W - 1 - y);   // anti-diagonal
+}
+
+// the danger map of a turn, as the bot's dangerMap (V8) computes it: each ghost starts at 100% on its cell; every
+// turn its chance splits over its moves (never back, never stopping): 90% to the move closest to me, the rest
+// evenly. A ghost that hasn't moved yet stays, with a 5% chance each turn to set off. layers[t][cell] = chance
+// that some ghost is there after t turns.
+const DANGER_FOLLOW = 0.9, DANGER_START = 0.05;
+function dangerLayers(i, turns) {
+  game.dangerCache = game.dangerCache || new Map();
+  if (game.dangerCache.has(i)) return game.dangerCache.get(i);
+  const W = game.width, H = game.height, N = W * H, f = game.frames[i];
+  const wall = (c) => game.rows[Math.floor(c / W)][c % W] === "#";
+  const step = (c, d) => { const x = c % W, y = Math.floor(c / W);
+    return ((y + [-1, 0, 1, 0][d] + H) % H) * W + (x + [0, 1, 0, -1][d] + W) % W; };
+  const toMe = new Int32Array(N).fill(1e9), me = f.me[1] * W + f.me[0], queue = [me];
+  toMe[me] = 0;
+  for (let q = 0; q < queue.length; q++) for (let d = 0; d < 4; d++) {
+    const n = step(queue[q], d);
+    if (!wall(n) && toMe[n] === 1e9) { toMe[n] = toMe[queue[q]] + 1; queue.push(n); }
+  }
+  const safe = Array.from({ length: turns + 1 }, () => new Float64Array(N).fill(1));
+  const prev = i > 0 ? game.frames[i - 1].ghosts : f.ghosts;
+  f.ghosts.forEach((g, k) => {
+    let chance = new Float64Array(N * 5);
+    const at = g[1] * W + g[0], before = prev[k][1] * W + prev[k][0];
+    let came = 4;
+    for (let d = 0; d < 4; d++) if (step(before, d) === at) came = d;
+    chance[at * 5 + came] = 1;
+    safe[0][at] = 0;
+    for (let t = 1; t <= turns; t++) {
+      const next = new Float64Array(N * 5);
+      for (let s = 0; s < N * 5; s++) {
+        let p = chance[s];
+        if (p <= 0) continue;
+        const c = Math.floor(s / 5), from = s % 5;
+        if (from === 4) { next[s] += p * (1 - DANGER_START); p *= DANGER_START; }
+        const opts = [];
+        for (let d = 0; d < 4; d++) if (!(from < 4 && d === (from + 2) % 4) && !wall(step(c, d))) opts.push(d);
+        if (!opts.length && from < 4 && !wall(step(c, (from + 2) % 4))) opts.push((from + 2) % 4);
+        if (!opts.length) { next[s] += p; continue; }
+        const best = Math.min(...opts.map((d) => toMe[step(c, d)]));
+        const winners = opts.filter((d) => toMe[step(c, d)] === best).length, others = opts.length - winners;
+        for (const d of opts) {
+          const wins = toMe[step(c, d)] === best;
+          next[step(c, d) * 5 + d] += others === 0 ? p / winners : wins ? p * DANGER_FOLLOW / winners : p * (1 - DANGER_FOLLOW) / others;
+        }
+      }
+      chance = next;
+      for (let c = 0; c < N; c++) {
+        let here = 0;
+        for (let d = 0; d < 5; d++) here += chance[c * 5 + d];
+        safe[t][c] *= 1 - Math.min(1, here);
+      }
+    }
+  });
+  const layers = safe.map((l) => l.map((v) => 1 - v));
+  if (game.dangerCache.size > 60) game.dangerCache.clear();
+  game.dangerCache.set(i, layers);
+  return layers;
+}
+
+function draw() {
+  const cv = $("board"), ctx = cv.getContext("2d");
+  const W = game.width, H = game.height;
+  const cell = Math.floor(Math.min(900 / W, 900 / H));
+  // resizing a canvas clears it and can move the page: only when the maze size changes
+  if (cv.width !== W * cell || cv.height !== H * cell) { cv.width = W * cell; cv.height = H * cell; }
+  const C = { floor: color("--floor"), fog: color("--fog"), wall: color("--wall"), dot: color("--dot"),
+              me: color("--me"), accent: color("--accent"), bad: color("--bad"), good: color("--good"), warn: color("--warn") };
+  const f = game.frames[frame];
+  // known[c]: 2 seen, 1 filled in from a symmetry the bot trusts this turn, 0 unknown (bot view only)
+  const botView = viewMode === "bot";
+  const known = new Uint8Array(W * H).fill(botView ? 0 : 2);
+  if (botView) {
+    for (let c = 0; c < W * H; c++) if (game.seenAt[c] <= frame) known[c] = 2;
+    for (const s of f.symmetry || []) {
+      for (let c = 0; c < W * H; c++) {
+        if (known[c]) continue;
+        const m = mirrorCell(s, c % W, Math.floor(c / W), W, H);
+        if (known[m] === 2) known[c] = 1;
+      }
+    }
+  }
+  ctx.fillStyle = C.floor; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = C.fog;
+  for (let c = 0; c < W * H; c++) if (!known[c]) ctx.fillRect((c % W) * cell, Math.floor(c / W) * cell, cell, cell);
+  ctx.fillStyle = C.wall;
+  game.rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    const k = known[y * W + x];
+    if (ch !== "#" || !k) return;
+    ctx.globalAlpha = k === 1 ? .45 : 1;   // walls filled in from the symmetry are paler
+    ctx.fillRect(x * cell, y * cell, cell, cell);
+  }));
+  ctx.globalAlpha = 1;
+  const eaten = new Set();
+  for (let i = 1; i <= frame; i++) if (game.eatenAt[i]) eaten.add(game.eatenAt[i]);
+  ctx.fillStyle = C.dot;
+  game.rows.forEach((row, y) => [...row].forEach((c, x) => {
+    const key = x + "," + y;
+    if (c !== "#" && known[y * W + x] && !eaten.has(key) && key !== game.start.join(",")) {
+      ctx.beginPath(); ctx.arc((x + .5) * cell, (y + .5) * cell, Math.max(1.5, cell * .12), 0, 7); ctx.fill();
+    }
+  }));
+  // danger map: red, stronger where a ghost is more likely to be
+  const dm = $("dangerMode").value;
+  if (dm !== "off") {
+    const layers = dangerLayers(frame, 10);
+    const d = dm === "max10" ? layers.reduce((m, l) => m.map((v, c) => Math.max(v, l[c])), new Float64Array(W * H))
+                             : layers[Math.min(+dm, layers.length - 1)];
+    for (let c = 0; c < W * H; c++) {
+      if (d[c] < .02 || !known[c]) continue;
+      ctx.fillStyle = `rgba(230, 60, 60, ${Math.min(.75, .12 + d[c] * .75)})`;
+      ctx.fillRect((c % W) * cell, Math.floor(c / W) * cell, cell, cell);
+    }
+  }
+  // trail of my last moves
+  ctx.strokeStyle = C.me; ctx.globalAlpha = .35; ctx.lineWidth = Math.max(2, cell * .18);
+  ctx.beginPath();
+  for (let i = Math.max(0, frame - 12); i <= frame; i++) {
+    const p = game.frames[i].me, q = i > 0 ? game.frames[i - 1].me : p;
+    const jump = Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) > 1;   // a tunnel: don't draw across the maze
+    const px = (p[0] + .5) * cell, py = (p[1] + .5) * cell;
+    if (i === Math.max(0, frame - 12) || jump) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke(); ctx.globalAlpha = 1;
+  // the path the bot planned this turn; a cross where it counts on a cell that is really a wall
+  if (f.path && f.path.length) {
+    ctx.strokeStyle = C.accent; ctx.lineWidth = Math.max(2, cell * .14);
+    ctx.setLineDash([cell * .3, cell * .2]);
+    ctx.beginPath();
+    let prev = f.me;
+    ctx.moveTo((prev[0] + .5) * cell, (prev[1] + .5) * cell);
+    for (const p of f.path) {
+      const jump = Math.abs(p[0] - prev[0]) + Math.abs(p[1] - prev[1]) > 1;
+      if (jump) ctx.moveTo((p[0] + .5) * cell, (p[1] + .5) * cell); else ctx.lineTo((p[0] + .5) * cell, (p[1] + .5) * cell);
+      prev = p;
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+    const end = f.path[f.path.length - 1];
+    ctx.fillStyle = C.accent;
+    ctx.beginPath(); ctx.arc((end[0] + .5) * cell, (end[1] + .5) * cell, cell * .22, 0, 7); ctx.fill();
+    ctx.strokeStyle = C.bad; ctx.lineWidth = Math.max(2, cell * .12);
+    for (const p of f.path) {
+      if (game.rows[p[1]][p[0]] !== "#") continue;
+      const x = p[0] * cell, y = p[1] * cell, m = cell * .25;
+      ctx.beginPath(); ctx.moveTo(x + m, y + m); ctx.lineTo(x + cell - m, y + cell - m);
+      ctx.moveTo(x + cell - m, y + m); ctx.lineTo(x + m, y + cell - m); ctx.stroke();
+    }
+  }
+  // where the bot's plan expects each ghost to go: a dotted line in the ghost's colour, a ring where it ends
+  (f.ghost_paths || []).forEach((p, i) => {
+    if (!p.length) return;
+    const rule = game.chaseUsed != null ? "chase" : game.behaviour[i].rule;
+    ctx.strokeStyle = color("--" + rule); ctx.globalAlpha = .75; ctx.lineWidth = Math.max(1.5, cell * .1);
+    ctx.setLineDash([cell * .12, cell * .18]);
+    ctx.beginPath();
+    let prev = f.ghosts[i];
+    ctx.moveTo((prev[0] + .5) * cell, (prev[1] + .5) * cell);
+    for (const q of p) {
+      const jump = Math.abs(q[0] - prev[0]) + Math.abs(q[1] - prev[1]) > 1;
+      if (jump) ctx.moveTo((q[0] + .5) * cell, (q[1] + .5) * cell); else ctx.lineTo((q[0] + .5) * cell, (q[1] + .5) * cell);
+      prev = q;
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+    const end = p[p.length - 1];
+    ctx.beginPath(); ctx.arc((end[0] + .5) * cell, (end[1] + .5) * cell, cell * .28, 0, 7); ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+  // V27+: the escape route the safety check found for this move, and each ghost's projection along it
+  if (f.escape && f.escape.length) {
+    const line = (start, cells) => {
+      ctx.beginPath();
+      let prev = start;
+      ctx.moveTo((prev[0] + .5) * cell, (prev[1] + .5) * cell);
+      for (const q of cells) {
+        const jump = Math.abs(q[0] - prev[0]) + Math.abs(q[1] - prev[1]) > 1;
+        if (jump) ctx.moveTo((q[0] + .5) * cell, (q[1] + .5) * cell); else ctx.lineTo((q[0] + .5) * cell, (q[1] + .5) * cell);
+        prev = q;
+      }
+      ctx.stroke();
+    };
+    ctx.strokeStyle = C.good; ctx.globalAlpha = .85; ctx.lineWidth = Math.max(2, cell * .1);
+    line(f.me, f.escape);
+    (f.escape_ghosts || []).forEach((p, i) => {
+      if (!p.length) return;
+      const rule = game.chaseUsed != null ? "chase" : game.behaviour[i].rule;
+      ctx.strokeStyle = color("--" + rule); ctx.fillStyle = color("--" + rule); ctx.lineWidth = Math.max(1, cell * .06);
+      line(f.ghosts[i], p);
+      const end = p[p.length - 1];
+      ctx.beginPath(); ctx.arc((end[0] + .5) * cell, (end[1] + .5) * cell, cell * .12, 0, 7); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    // the closest approach: the turn a ghost is nearest to me along the escape (torus distance)
+    let close = null;
+    f.escape.forEach((m, t) => (f.escape_ghosts || []).forEach((p) => {
+      const q = p[t]; if (!q) return;
+      const dx = Math.abs(q[0] - m[0]), dy = Math.abs(q[1] - m[1]);
+      const d = Math.min(dx, game.width - dx) + Math.min(dy, game.height - dy);
+      if (!close || d < close.d) close = { d, m, t };
+    }));
+    if (close) {
+      ctx.strokeStyle = C.warn; ctx.lineWidth = Math.max(2, cell * .1);
+      ctx.beginPath(); ctx.arc((close.m[0] + .5) * cell, (close.m[1] + .5) * cell, cell * .45, 0, 7); ctx.stroke();
+      ctx.fillStyle = C.warn; ctx.font = `bold ${Math.max(9, cell * .5)}px system-ui`; ctx.textAlign = "center";
+      ctx.fillText(String(close.d), (close.m[0] + .5) * cell, (close.m[1] - .15) * cell);
+    }
+  }
+  const er = analysis && analysis.key === gameKey(game) && analysis.byFrame.get(frame);
+  if (er) {   // the engine's best move: a green arrow (a ring for "stay")
+    const cx = (f.me[0] + .5) * cell, cy = (f.me[1] + .5) * cell;
+    ctx.strokeStyle = C.good; ctx.fillStyle = C.good; ctx.lineWidth = Math.max(2, cell * .16);
+    if (er.best === 4) { ctx.beginPath(); ctx.arc(cx, cy, cell * .62, 0, 7); ctx.stroke(); }
+    else {
+      const dx = [0, 1, 0, -1][er.best], dy = [-1, 0, 1, 0][er.best], tx = cx + dx * cell * 1.15, ty = cy + dy * cell * 1.15;
+      ctx.beginPath(); ctx.moveTo(cx + dx * cell * .45, cy + dy * cell * .45); ctx.lineTo(tx, ty); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tx + dx * cell * .3, ty + dy * cell * .3);
+      ctx.lineTo(tx - dy * cell * .25, ty + dx * cell * .25); ctx.lineTo(tx + dy * cell * .25, ty - dx * cell * .25); ctx.fill();
+    }
+  }
+  f.ghosts.forEach((g, i) => {
+    const rule = game.chaseUsed != null ? "chase" : game.behaviour[i].rule;
+    ctx.fillStyle = color("--" + rule);
+    const x = g[0] * cell, y = g[1] * cell, r = cell * .42;
+    ctx.beginPath(); ctx.arc(x + cell / 2, y + cell / 2, r, Math.PI, 0); ctx.lineTo(x + cell / 2 + r, y + cell * .9);
+    ctx.lineTo(x + cell / 2 - r, y + cell * .9); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(cell * .5)}px system-ui`; ctx.textAlign = "center";
+    ctx.fillText(i, x + cell / 2, y + cell * .7);
+  });
+  ctx.fillStyle = C.me;
+  ctx.beginPath(); ctx.arc((f.me[0] + .5) * cell, (f.me[1] + .5) * cell, cell * .42, 0, 7); ctx.fill();
+}
+
+const SAFETY = { escape: ["good", "Every allowed move keeps an escape for 15 turns (ghosts by the rule)"],
+                 trapped: ["bad", "Trapped: no move keeps an escape, the plans choose"],
+                 rule: ["warn", "Only checked one turn ahead (by the ghosts' rule)"],
+                 seen: ["good", "Sure for 12 turns, through cells it has seen"],
+                 unseen: ["warn", "Sure only if some unseen cells are free"],
+                 none: ["bad", "No move is sure: the old room check decides"],
+                 v3: ["muted", "Old room check (V3)"] };
+const MOVE_NAMES = { A: "right", B: "stay", C: "up", D: "down", E: "left" };
+function showFrame() {
+  const f = game.frames[frame], last = frame === game.frames.length - 1;
+  draw();
+  $("turnSlider").value = frame;
+  setText($("turnLabel"), `${last ? game.turns : frame + 1} / ${game.turns}`);
+  setText($("sTurn"), String(last ? game.turns : frame + 1));
+  setText($("sScore"), String(game.scoreAt[frame]));
+  setText($("sMove"), f.move ? MOVE_NAMES[f.move] || f.move : "–");
+  setText($("sMs"), f.move && !game.replay ? f.ms + " ms" : "–");
+  $("sMs").className = f.ms > 100 ? "bad" : "";
+  const s = (f.safety || "").split("+")[0];   // e.g. "escape+tour": the safety part
+  const [cls, text] = s.startsWith("long") ? ["good", `Sure for ${s.slice(4)} turns, through cells it has seen`]
+    : s.startsWith("short") ? ["warn", `Sure for ${s.slice(5)} turns only`]
+    : SAFETY[s] || ["muted", game.replay && !game.frames.some((x) => x.safety) ? "Not saved for training games" : "–"];
+  $("sSafety").className = cls; setText($("sSafety"), text);
+  const r = $("sResult");
+  if (!last) { r.className = "result"; setHTML(r, `Playing… <span class="muted">${game.frames.length - 1} turns in this game</span>`); }
+  else if (game.cleared) { r.className = "result good"; setHTML(r, `${icon("check")}Cleared the maze on turn ${game.turns}, score ${game.score}`); }
+  else if (game.caught) { r.className = "result bad"; setHTML(r, `${icon("xcircle")}Caught on turn ${game.turns}, score ${game.score}`); }
+  else { r.className = "result good"; setHTML(r, `${icon("check")}Survived all ${game.turns} turns, score ${game.score}`); }
+  renderEngine(); drawGraph(); renderReport();
+  if (last) stopTimer();
+}
+function setPlaying(on) { $("pauseIcon").setAttribute("href", on ? "#i-pause" : "#i-play"); }
+function startTimer() {
+  stopTimer();
+  setPlaying(true);
+  timer = setInterval(() => {
+    if (frame < game.frames.length - 1) { frame++; showFrame(); } else stopTimer();
+  }, 1000 / +$("speed").value);
+}
+function stopTimer() { clearInterval(timer); timer = null; setPlaying(false); }
+function togglePlay() {
+  if (!game) return;
+  if (timer) stopTimer();
+  else { if (frame >= game.frames.length - 1) frame = 0; startTimer(); }
+}
+$("pauseBtn").onclick = togglePlay;
+$("stepBtn").onclick = () => { if (!game) return; stopTimer(); frame = Math.min(frame + 1, game.frames.length - 1); showFrame(); };
+$("backBtn").onclick = () => { if (!game) return; stopTimer(); frame = Math.max(frame - 1, 0); showFrame(); };
+$("startBtn").onclick = () => { if (!game) return; stopTimer(); frame = 0; showFrame(); };
+$("turnSlider").oninput = () => { if (!game) return; stopTimer(); frame = +$("turnSlider").value; showFrame(); };
+$("speed").onchange = () => { if (timer) startTimer(); };
+$("dangerMode").onchange = () => { if (game) draw(); };
+// God view (the whole maze) or bot's view (what the bot knows)
+let viewMode = "god";
+function setViewMode(mode) {
+  viewMode = mode;
+  document.querySelectorAll(".switch [data-mode]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+  if (game) draw();
+}
+document.querySelectorAll(".switch [data-mode]").forEach((b) => b.onclick = () => setViewMode(b.dataset.mode));
+document.addEventListener("keydown", (e) => {
+  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === "v" || e.key === "V") setViewMode(viewMode === "god" ? "bot" : "god");
+  else if (e.key === " " && game) { e.preventDefault(); togglePlay(); }
+  else if (e.key === "ArrowRight") $("stepBtn").click();
+  else if (e.key === "ArrowLeft") $("backBtn").click();
+});
+$("playBtn").onclick = playGame;
+$("randomBtn").onclick = () => { $("seed").value = 1 + Math.floor(Math.random() * 9999); playGame(); };
+
+// ---------- the engine: every move's chance to survive the next 60 turns, the best move, the bot's move
+let analysis = null, analysisTimer = null;
+const ENGINE_MOVES = ["up", "right", "down", "left", "stay"];
+const VERDICTS = [[0.3, "bad", "Blunder"], [0.15, "bad", "Mistake"], [0.05, "warn", "Inaccuracy"], [-1, "good", "Best move"]];
+function verdictOf(loss) { return VERDICTS.find(([v]) => loss >= v); }
+function gameKey(g) { return `${g.test}|${g.seed}|${g.moves}`; }
+
+async function analyzeGame() {
+  if (!game || !game.moves) return;
+  const key = gameKey(game);
+  $("analyzeBtn").disabled = true;
+  try {
+    const { id } = await api("/api/analyze", { test: game.test, seed: game.seed, moves: game.moves });
+    analysis = { key, id, byFrame: new Map(), done: 0, total: game.moves.length, status: "running" };
+    clearInterval(analysisTimer);
+    const poll = async () => {
+      const s = await api(`/api/analyze/${id}`);
+      if (!analysis || analysis.id !== id) return;
+      analysis.byFrame = new Map(s.results.map((r) => [r.turn - 1, r]));
+      analysis.done = s.done; analysis.total = s.total; analysis.status = s.status;
+      if (s.status !== "running") clearInterval(analysisTimer);
+      renderEngine(); drawGraph(); renderReport(); if (game) draw();
+    };
+    analysisTimer = setInterval(poll, 1000);
+    poll();
+  } catch (e) { setText($("engineStatus"), e.message); $("analyzeBtn").disabled = false; }
+}
+$("analyzeBtn").onclick = analyzeGame;
+
+function renderEngine() {
+  const mine = analysis && game && analysis.key === gameKey(game);
+  $("analyzeBtn").disabled = !game || !game.moves || (mine && analysis.status !== "error");
+  if (!mine) {
+    setText($("engineStatus"), game ? "Knows the true maze and ghost rules: scores every move by 60-turn playouts." : "");
+    setHTML($("engineMoves"), ""); setHTML($("engineVerdict"), ""); return;
+  }
+  const blunders = [...analysis.byFrame.values()].filter((r) => r.loss >= 0.15).length;
+  setHTML($("engineStatus"), analysis.status === "running"
+    ? `<span class="spin"></span>Analysing: ${analysis.done} of ${analysis.total} turns`
+    : `${analysis.total} turns analysed · ${blunders} mistakes or blunders`);
+  const r = analysis.byFrame.get(frame);
+  if (!r) { setHTML($("engineMoves"), '<div class="muted">This turn is not analysed yet.</div>'); setHTML($("engineVerdict"), ""); return; }
+  setHTML($("engineMoves"), r.evals.map(([surv, pts], d) => surv === null
+    ? `<div class="em wall"><span class="name">${ENGINE_MOVES[d]}</span><span class="muted">wall</span><span></span><span></span></div>`
+    : `<div class="em${d === r.best ? " best" : ""}${d === r.bot ? " bot" : ""}" title="${d === r.bot ? "the bot's move" : ""}">` +
+      `<span class="name">${d === r.best ? "★ " : ""}${ENGINE_MOVES[d]}</span>` +
+      `<div class="bar"><div style="width:${Math.round(surv * 100)}%"></div></div>` +
+      `<span class="pct">${Math.round(surv * 100)}%</span><span class="pts">+${Math.round(pts)} pts</span></div>`).join(""));
+  const [, cls, word] = verdictOf(r.loss);
+  setHTML($("engineVerdict"), r.loss < 0.05
+    ? `<span class="good">The bot's move (underlined) is as good as the best</span>`
+    : `<span class="${cls}">${word}: the bot played ${ENGINE_MOVES[r.bot]} (${Math.round(r.evals[r.bot][0] * 100)}% survival); ` +
+      `${ENGINE_MOVES[r.best]} gave ${Math.round(r.evals[r.best][0] * 100)}%</span>`);
+}
+
+// the game report: the game's stats, and with the engine's analysis, the bot's accuracy and its mistakes
+function ceilingOf(g) {   // 2 points per cell reachable from the start, the start excepted
+  if (g.ceiling) return g.ceiling;
+  const W = g.width, H = g.height, start = g.start[1] * W + g.start[0], seen = new Set([start]), queue = [start];
+  for (let q = 0; q < queue.length; q++) {
+    const c = queue[q], x = c % W, y = Math.floor(c / W);
+    for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+      const n = ((y + dy + H) % H) * W + (x + dx + W) % W;
+      if (!seen.has(n) && g.rows[Math.floor(n / W)][n % W] !== "#") { seen.add(n); queue.push(n); }
+    }
+  }
+  return (g.ceiling = 2 * (seen.size - 1));
+}
+function renderReport() {
+  if (!game) { $("report").hidden = true; return; }
+  $("report").hidden = false;
+  const ceiling = ceilingOf(game), waits = (game.moves || "").split("B").length - 1;
+  const stat = (label, value) => `<div><span>${label}</span><b>${value}</b></div>`;
+  setHTML($("reportStats"),
+    stat("Score", `${game.score} / ${ceiling}`) + stat("Board eaten", `${Math.round(100 * game.score / ceiling)}%`) +
+    stat("Turns", game.turns) + stat("End", game.cleared ? `<span class="good">cleared</span>` : game.caught ? `<span class="bad">caught</span>` : `<span class="good">survived</span>`) +
+    stat("Waited", `${waits} turns`) + stat("Test", `${game.test} ${testById(game.test).name}`));
+  const mine = analysis && analysis.key === gameKey(game);
+  if (!mine || !analysis.byFrame.size) {
+    setHTML($("reportEngine"), '<p class="muted" style="margin:8px 0 0">Analyze the game to see the bot\'s accuracy and its mistakes.</p>');
+    return;
+  }
+  const rows = [...analysis.byFrame.values()].sort((a, b) => a.turn - b.turn);
+  // accuracy: the average move (the share of the best move's survival it kept; within 5%, the playouts' noise,
+  // counts as perfect), times what every mistake and blunder kept: one losing blunder sinks the game, while
+  // small inaccuracies only lower the average instead of compounding to nothing
+  const scored = rows.filter((r) => r.evals[r.best][0] > 0.01);
+  const kept = (r) => r.loss < 0.05 ? 1 : Math.min(1, r.evals[r.bot][0] / r.evals[r.best][0]);
+  const average = scored.length ? 100 * scored.reduce((a, r) => a + kept(r), 0) / scored.length : 100;
+  const accuracy = average * scored.filter((r) => r.loss >= 0.15).reduce((a, r) => a * kept(r), 1);
+  const counts = { best: 0, inaccuracy: 0, mistake: 0, blunder: 0 };
+  for (const r of rows) counts[r.loss >= 0.3 ? "blunder" : r.loss >= 0.15 ? "mistake" : r.loss >= 0.05 ? "inaccuracy" : "best"]++;
+  const losing = rows.filter((r) => r.loss >= 0.3 && r.evals[r.best][0] >= 0.5).pop();
+  const line = (dot, label, n) => `<div><span class="swatch" style="background:var(${dot})"></span>${label}<span class="n">${n}</span></div>`;
+  setHTML($("reportEngine"),
+    `<div class="accuracy" title="The average move (the share of the best move's chance to survive it kept), times what each mistake and blunder kept: one losing blunder sinks the game, small inaccuracies only lower the average.">` +
+    `<b class="${accuracy >= 90 ? "good" : accuracy >= 60 ? "warn" : "bad"}">${accuracy.toFixed(1)}%</b>` +
+    `<span class="muted">accuracy${analysis.status === "running" ? ` (${rows.length} of ${analysis.total} turns so far)` : ""}</span></div>` +
+    `<p class="muted" style="margin:0 0 8px">Average move ${average.toFixed(1)}%, cut by every mistake and blunder.</p>` +
+    `<div class="counts">${line("--good", "Best (or as good)", counts.best)}${line("--warn", "Inaccuracies", counts.inaccuracy)}` +
+    `${line("--bad", "Mistakes", counts.mistake)}${line("--bad", "Blunders", counts.blunder)}</div>` +
+    (losing ? `<button class="btn losing" id="losingBtn" data-turn="${losing.turn}">${icon("xcircle")}Losing move: turn ${losing.turn} ` +
+              `(${ENGINE_MOVES[losing.bot]}, ${Math.round(losing.evals[losing.bot][0] * 100)}% vs ${ENGINE_MOVES[losing.best]} ` +
+              `${Math.round(losing.evals[losing.best][0] * 100)}%)</button>` : ""));
+}
+$("report").addEventListener("click", (e) => {
+  const b = e.target.closest("#losingBtn");
+  if (b && game) { stopTimer(); frame = +b.dataset.turn - 1; showFrame(); }
+});
+
+function drawGraph() {
+  const cv = $("evalGraph"), ctx = cv.getContext("2d");
+  const w = cv.clientWidth || 900;
+  if (cv.width !== w) cv.width = w;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (!game) return;
+  const n = game.frames.length - 1, X = (i) => 4 + (cv.width - 8) * i / Math.max(1, n - 1), Y = (v) => 6 + (cv.height - 12) * (1 - v);
+  const mine = analysis && analysis.key === gameKey(game);
+  if (mine) {
+    const rows = [...analysis.byFrame.values()].sort((a, b) => a.turn - b.turn);
+    for (const r of rows) if (r.loss >= 0.15) {   // mistakes and blunders
+      ctx.fillStyle = color("--bad"); ctx.globalAlpha = r.loss >= 0.3 ? .9 : .45;
+      ctx.fillRect(X(r.turn - 1) - 1, 0, 3, cv.height);
+    }
+    ctx.globalAlpha = 1;
+    for (const [which, col] of [["best", "--good"], ["bot", "--me"]]) {
+      ctx.strokeStyle = color(col); ctx.lineWidth = 2; ctx.beginPath();
+      rows.forEach((r, k) => { const x = X(r.turn - 1), y = Y(r.evals[r[which]][0]); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+      ctx.stroke();
+    }
+  } else {
+    ctx.fillStyle = color("--muted"); ctx.font = "12px system-ui"; ctx.textAlign = "center";
+    ctx.fillText("Press \u201cAnalyze this game\u201d to see where the bot went wrong", cv.width / 2, cv.height / 2 + 4);
+  }
+  ctx.strokeStyle = color("--accent"); ctx.lineWidth = 1.5;   // the current turn
+  ctx.beginPath(); ctx.moveTo(X(frame), 0); ctx.lineTo(X(frame), cv.height); ctx.stroke();
+}
+$("evalGraph").onclick = (e) => {
+  if (!game) return;
+  const cv = $("evalGraph"), n = game.frames.length - 1;
+  stopTimer(); frame = Math.max(0, Math.min(n, Math.round((e.offsetX - 4) / (cv.clientWidth - 8) * (n - 1)))); showFrame();
+};
+
+// ---------- compare settings
+function describe(settings) {
+  const keys = Object.keys(settings);
+  return keys.length ? keys.map((k) => `${k}=${settings[k]}`).join(", ") : "the file as it is";
+}
+function renderConfigs() {
+  const box = $("configs");
+  box.innerHTML = "";
+  if (!configs.length) {
+    box.innerHTML = '<div class="none">None yet: the file\'s settings are used. Add configurations to compare them.</div>';
+    return;
+  }
+  configs.forEach((c, i) => {
+    const row = document.createElement("div");
+    row.className = "config";
+    const name = document.createElement("input");
+    name.value = c.label;
+    name.oninput = () => { c.label = name.value; };
+    const what = document.createElement("code");
+    what.textContent = describe(c.settings);
+    const remove = document.createElement("button");
+    remove.className = "btn ghost icon"; remove.title = "Remove"; remove.setAttribute("aria-label", "Remove");
+    remove.innerHTML = icon("x");
+    remove.onclick = () => { configs.splice(i, 1); renderConfigs(); };
+    row.append(name, what, remove);
+    box.append(row);
+  });
+}
+$("addConfigBtn").onclick = () => {
+  const settings = currentSettings();
+  configs.push({ label: Object.keys(settings).length ? describe(settings).slice(0, 24) : "As in the file", settings });
+  renderConfigs();
+};
+
+async function runBatch() {
+  showError("runError", "");
+  if (!configs.length) $("addConfigBtn").onclick();
+  const tests = [...document.querySelectorAll("#testChecks input:checked")].map((i) => +i.value);
+  if (!tests.length) { showError("runError", "Pick at least one test."); return; }
+  try {
+    const { id } = await api("/api/batch", { configs, tests, games: +$("games").value, chase: chaseValue() });
+    $("runBtn").disabled = true; $("stopBtn").disabled = false;
+    $("stopBtn").onclick = () => api(`/api/batch/${id}/stop`, {});
+    $("bar").style.width = "0";
+    clearInterval(batchTimer);
+    batchTimer = setInterval(() => poll(id, tests), 700);
+  } catch (e) { showError("runError", e.message); }
+}
+async function poll(id, tests) {
+  const s = await api(`/api/batch/${id}`);
+  $("bar").style.width = (100 * s.done / s.total) + "%";
+  setHTML($("runStatus"), `<span class="spin"></span>${s.done} of ${s.total} games`);
+  if (s.results.length) showResults(s.results, tests);
+  if (s.status !== "running") {
+    clearInterval(batchTimer);
+    $("runBtn").disabled = false; $("stopBtn").disabled = true;
+    setHTML($("runStatus"), s.status === "done" ? `${icon("check")}Done: ${s.total} games` : s.status);
+    if (s.error) showError("runError", s.error);
+  }
+}
+function showResults(results, tests) {
+  const name = (t) => testById(t).name;
+  let html = "<tr><th>Configuration</th>" + tests.map((t) => `<th>${t} ${name(t)}</th>`).join("") +
+             "<th>Total</th><th>± range</th><th>Survived</th><th>Over 100 ms</th></tr>";
+  for (const r of results) {
+    const byTest = Object.fromEntries(r.rows.map((x) => [x.test, x]));
+    const survived = r.rows.reduce((a, x) => a + x.survived, 0), games = r.rows.reduce((a, x) => a + x.games, 0);
+    html += `<tr><td title="${esc(describe(Object.fromEntries(r.overrides.map((o) => o.split("=")))))}">${esc(r.label)}</td>` +
+      tests.map((t) => `<td title="min ${byTest[t]?.min} – max ${byTest[t]?.max}">${byTest[t]?.mean ?? "–"}</td>`).join("") +
+      `<td><b>${r.total}</b></td><td>± ${r.range}</td><td>${survived}/${games}</td>` +
+      `<td class="${r.slow_turns ? "warn" : ""}">${r.slow_turns}</td></tr>`;
+  }
+  setHTML($("results"), html);
+  if (results.length >= 2) {
+    const base = results[0];
+    setHTML($("verdict"), results.slice(1).map((r) => {
+      const diff = r.total - base.total, margin = Math.round(Math.hypot(r.range, base.range));
+      const clear = Math.abs(diff) > margin;
+      return `<b>${esc(r.label)}</b> vs <b>${esc(base.label)}</b>: ${diff >= 0 ? "+" : ""}${diff} ` +
+        (clear ? `<span class="${diff > 0 ? "good" : "bad"}">(a real difference: more than ±${margin})</span>`
+               : `<span class="muted">(within ±${margin}: could be luck, try more games)</span>`);
+    }).join("<br>"));
+  } else setHTML($("verdict"), "");
+}
+$("runBtn").onclick = runBatch;
+
+// ---------- training
+let TR = null, trTimer = null, picked = null, watching = null;
+const watched = new Set();
+const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const runKey = (r) => r.run + "|" + r.worker;
+
+async function pollTraining() {
+  clearTimeout(trTimer);
+  try {
+    TR = await api("/api/training");
+    renderTraining();
+    if (picked) await loadGames();
+    else if ($("tFollow").checked) await followLive();
+    showError("tError", "");
+  } catch (e) { showError("tError", e.message); }
+  const busy = TR && (TR.running || (TR.progress || []).length);
+  if (!$("training").hidden) trTimer = setTimeout(pollTraining, busy ? 2000 : 6000);
+}
+
+// progress of what is playing now; the pace is measured from the first time this page saw each run
+const firstSeen = {};
+function renderProgress(items) {
+  const box = $("tProgress");
+  const keys = items.map((p) => p.label + "|" + (p.run || "")).join("~");
+  if (box._keys !== keys) {   // rebuild only when the list of runs changes: the bars then slide smoothly
+    box._keys = keys;
+    box.innerHTML = items.length ? items.map((p, i) =>
+      `<div><div class="row between"><span class="row">${icon(p.unit === "games" ? "flask" : "rocket")}<span class="live"></span>` +
+      `<b>${esc(p.label)}</b></span><span class="eta" data-eta="${i}"></span></div>` +
+      `<div class="progress"><div data-bar="${i}"></div></div></div>`).join("")
+      : '<div class="muted">Nothing playing right now.</div>';
+  }
+  const now = Date.now() / 1000;
+  items.forEach((p, i) => {
+    const key = p.label + "|" + (p.run || "");
+    if (!firstSeen[key]) firstSeen[key] = { t: now, done: p.done };
+    const from = p.started ? { t: p.started, done: 0 } : firstSeen[key];
+    const rate = (p.done - from.done) / Math.max(1, now - from.t);   // per second
+    const left = rate > 0 ? (p.total - p.done) / rate : null;
+    const mins = (x) => x < 90 ? `${Math.round(x)} s` : `${Math.round(x / 60)} min`;
+    const what = p.unit === "games" ? `${p.done} of ${p.total} games` : `${mins(p.done)} of ${mins(p.total)}`;
+    box.querySelector(`[data-bar="${i}"]`).style.width = (100 * p.done / Math.max(1, p.total)) + "%";
+    setText(box.querySelector(`[data-eta="${i}"]`),
+      what + (p.unit === "games" && left != null ? ` · about ${mins(left)} left` : p.unit === "games" ? " · measuring the pace…" : ""));
+  });
+}
+
+function renderTraining() {
+  renderProgress(TR.progress || []);
+  $("tStart").disabled = TR.running; $("tStop").disabled = !TR.running;
+  setHTML($("tStatus"), TR.running
+    ? `<span class="live"></span>Running: ${TR.args.hours} h, ${TR.args.games} games per test, worker ${TR.args.worker}`
+    : "Not running");
+  // the log keeps its place: it only follows new lines if you were already at the bottom
+  const log = $("tLog"), atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 4;
+  setText(log, TR.log.length ? TR.log.join("\n") : "The training's messages appear here.");
+  if (atBottom) log.scrollTop = log.scrollHeight;
+  // runs: newest first; keep the one picked
+  const sel = $("tRun"), keep = sel.value;
+  setHTML(sel, TR.runs.map((r) => `<option value="${esc(runKey(r))}">${esc(r.run)} · ${typeof r.worker === "number" ? "worker " + r.worker : esc(r.worker)}</option>`).join("")
+    || "<option>No training yet</option>");
+  if (keep && TR.runs.some((r) => runKey(r) === keep)) sel.value = keep;
+  const run = currentRun();
+  if (!run) { setHTML($("tCands"), '<tr><td class="emptyrow">No training yet: start one above.</td></tr>'); return; }
+  const done = run.candidates.filter((c) => c.finished && c.slow_turns <= 5);
+  const best = done.length ? Math.max(...done.map((c) => c.total)) : null;
+  const list = [...run.candidates].sort((a, b) => $("tSort").value === "best"
+    ? (b.total ?? -1) - (a.total ?? -1) : b.n - a.n);
+  let html = '<tr><th>#</th><th class="left">How</th><th>Total</th><th>vs file</th><th>Slow</th>' +
+             '<th>Games</th><th class="left">Changed settings</th></tr>';
+  for (const c of list) {
+    const vs = c.finished && run.base != null ? c.total - run.base : null;
+    const sel = picked && picked.key === runKey(run) && picked.n === c.n;
+    html += `<tr class="pick${sel ? " selected" : ""}" data-n="${c.n}">` +
+      `<td>${c.n}${c.finished && c.total === best ? ` <span class="warn pill">${icon("star")}</span>` : ""}</td>` +
+      `<td class="left">${c.finished ? esc(c.how) : '<span class="pill"><span class="live"></span>playing</span>'}</td>` +
+      `<td>${c.finished ? `<b>${c.total}</b> <span class="muted">± ${c.range}</span>` : "–"}</td>` +
+      `<td class="${vs > 0 ? "good" : vs < 0 ? "bad" : ""}">${vs == null ? "–" : (vs > 0 ? "+" : "") + vs}</td>` +
+      `<td class="${c.slow_turns > 5 ? "warn" : ""}">${c.slow_turns ?? "–"}</td><td>${c.games}</td>` +
+      `<td class="left"><code>${esc(Object.entries(c.changed).map(([k, v]) => k + "=" + v).join(", ")) || "–"}</code></td></tr>`;
+  }
+  setHTML($("tCands"), html);
+}
+function currentRun() { return TR && TR.runs.find((r) => runKey(r) === $("tRun").value); }
+// one click handler per table (rows are redrawn, the handler stays)
+$("tCands").onclick = (e) => {
+  const tr = e.target.closest("tr.pick"), run = currentRun();
+  if (!tr || !run) return;
+  picked = { key: runKey(run), run: run.run, worker: run.worker, n: +tr.dataset.n };
+  renderTraining(); loadGames();
+};
+$("tGamesTable").onclick = (e) => {
+  const tr = e.target.closest("tr.pick");
+  if (tr && picked) watchTraining(picked, +tr.dataset.test, +tr.dataset.seed);
+};
+
+// ---------- catch patterns (patterns.py)
+let PAT = null, patPick = null, patWatching = null;
+const CAUSE_TEXT = {
+  "wrong ghost model": "The bot believed something wrong about a ghost that closed the trap",
+  "no safe move left (decided earlier)": "No safe move was left: the mistake came earlier",
+  "model right, search said safe": "The bot's model was right but its escape search said safe",
+  "chase starts during the trap": "A switch to chase mode closed the trap",
+};
+async function loadPatterns() {
+  PAT = await api("/api/patterns");
+  const causes = Object.entries(PAT.causes || {}).sort((a, b) => b[1] - a[1]);
+  setHTML($("pSummary"), PAT.catches ? `<b>${PAT.catches}</b> catches in ${PAT.games} games.` +
+    '<div class="bars" style="margin-top:8px">' + causes.map(([c, n]) =>
+      `<div class="row" style="gap:8px;margin:4px 0"><span style="width:340px">${esc(CAUSE_TEXT[c] || c)}</span>` +
+      `<span style="display:inline-block;height:10px;border-radius:5px;background:var(--accent);width:${Math.round(300 * n / PAT.catches)}px"></span>` +
+      `<b>${n}</b> <span class="muted">(${Math.round(100 * n / PAT.catches)}%)</span></div>`).join("") + "</div>"
+    : $("pSummary").innerHTML);
+  renderPatterns();
+}
+function renderPatterns() {
+  if (!PAT) return;
+  let html = '<tr><th>Catches</th><th class="left">Pattern</th><th title="Median turns between the point of no return and the catch">Turns before</th></tr>';
+  PAT.patterns.forEach((p, i) => {
+    html += `<tr class="pick${patPick === i ? " selected" : ""}" data-i="${i}"><td><b>${p.count}</b></td>` +
+      `<td class="left">${esc(p.name)}</td><td>${p.median_before}</td></tr>`;
+  });
+  setHTML($("pList"), html);
+  if (patPick == null) return;
+  const p = PAT.patterns[patPick];
+  setHTML($("pExTitle"), `${icon("watch")}Catches: ${esc(p.name)}`);
+  let ex = '<tr><th>Test</th><th>Game</th><th>No return</th><th>Caught</th><th class="left">The bot believed</th><th class="left">Verdict</th></tr>';
+  p.examples.forEach((e, i) => {
+    const wrong = (e.wrong_detail || []).map((w) => `ghost ${w.ghost}: ${esc(w.believed)}${w.sure ? "" : "?"} (really ${esc(w.truth || "odd")})`).join("; ");
+    const id = `${e.label}|${e.test}|${e.seed}`;
+    ex += `<tr class="pick${patWatching === id ? " selected" : ""}" data-i="${i}"><td>${e.test} ${testById(e.test).name}</td>` +
+      `<td>${e.seed % 1000 + 1}</td><td>${e.no_return ?? "–"}</td><td>${e.turn}</td>` +
+      `<td class="left">${wrong || '<span class="muted">right</span>'}</td><td class="left">${esc(e.safety || "–")}</td></tr>`;
+  });
+  setHTML($("pExamples"), ex);
+}
+$("pList").onclick = (e) => {
+  const tr = e.target.closest("tr.pick");
+  if (tr) { patPick = +tr.dataset.i; renderPatterns(); }
+};
+$("pExamples").onclick = async (e) => {
+  const tr = e.target.closest("tr.pick");
+  if (!tr || patPick == null) return;
+  const ex = PAT.patterns[patPick].examples[+tr.dataset.i];
+  patWatching = `${ex.label}|${ex.test}|${ex.seed}`;
+  renderPatterns();
+  const g = await api("/api/patterns/replay", { label: ex.label, test: ex.test, seed: ex.seed });
+  g.chaseUsed = null;
+  showGame(g);
+  stopTimer(); setPlaying(false);
+  frame = Math.max(0, Math.min(game.frames.length - 1, ex.frame ?? 0));
+  showFrame();
+};
+
+async function loadGames() {
+  const games = await api("/api/training/games", { run: picked.run, worker: picked.worker, n: picked.n });
+  setHTML($("tGamesTitle"), `${icon("watch")}Games of #${picked.n}`);
+  games.sort((a, b) => a.test - b.test || a.seed - b.seed);
+  let html = '<tr><th>Test</th><th>Game</th><th>Score</th><th>Turns</th><th class="left">End</th></tr>';
+  for (const g of games) {
+    const id = `${picked.key}|${picked.n}|${g.test}|${g.seed}`;
+    html += `<tr class="pick${watching === id ? " selected" : ""}" data-test="${g.test}" data-seed="${g.seed}">` +
+      `<td>${g.test} ${testById(g.test).name}</td><td>${g.seed % 1000 + 1}</td><td><b>${g.score}</b></td>` +
+      `<td>${g.turns}</td><td class="left"><span class="pill ${g.caught ? "bad" : "good"}">` +
+      `${icon(g.caught ? "xcircle" : "check")}${g.caught ? "caught" : "survived"}</span>` +
+      `${watched.has(id) ? ` <span class="pill muted">${icon("eye")}</span>` : ""}</td></tr>`;
+  }
+  setHTML($("tGamesTable"), games.length ? html : '<tr><td class="emptyrow">No saved games for this candidate yet.</td></tr>');
+  if ($("tFollow").checked) followLive();
+}
+
+async function watchTraining(p, test, seed) {
+  const id = `${p.key}|${p.n}|${test}|${seed}`;
+  watching = id; watched.add(id);
+  const g = await api("/api/training/replay", { run: p.run, worker: p.worker, n: p.n, test, seed });
+  g.chaseUsed = null;
+  showGame(g);
+  loadGames();
+}
+
+// follow live: when the replay ends, play the newest finished game of the newest candidate
+async function followLive() {
+  if (timer || !TR) return;   // still watching a game
+  const run = TR.runs[0];
+  if (!run || !run.candidates.length) return;
+  const newest = run.candidates.reduce((a, b) => (b.n > a.n ? b : a));
+  const p = { key: runKey(run), run: run.run, worker: run.worker, n: newest.n };
+  const games = await api("/api/training/games", { run: p.run, worker: p.worker, n: p.n });
+  const fresh = games.filter((g) => !watched.has(`${p.key}|${p.n}|${g.test}|${g.seed}`));
+  if (!fresh.length) return;
+  $("tRun").value = p.key;
+  picked = p;
+  renderTraining();
+  await watchTraining(p, fresh[fresh.length - 1].test, fresh[fresh.length - 1].seed);
+}
+$("tFollow").onchange = () => { if ($("tFollow").checked) followLive(); };
+$("tRun").onchange = () => {
+  picked = null;
+  setHTML($("tGamesTable"), '<tr><td class="emptyrow">Pick a candidate.</td></tr>');
+  setHTML($("tGamesTitle"), `${icon("watch")}Games`);
+  renderTraining();
+};
+$("tSort").onchange = renderTraining;
+$("tStart").onclick = async () => {
+  showError("tError", "");
+  try {
+    await api("/api/training/start", { hours: +$("tHours").value, games: +$("tGames").value, worker: +$("tWorker").value });
+    setHTML($("tRun"), ""); picked = null;   // show the new run once it appears
+    setTimeout(pollTraining, 1500);
+  } catch (e) { showError("tError", e.message); }
+};
+$("tStop").onclick = async () => { await api("/api/training/stop", {}); setTimeout(pollTraining, 800); };
+
+// ---------- start
+(async function () {
+  INFO = await api("/api/info");
+  setText($("botPath"), INFO.bot.split(/[\\/]/).slice(-2).join("/"));
+  buildSettings();
+  renderConfigs();
+  $("test").innerHTML = INFO.tests.map((t) =>
+    `<option value="${t.id}">${t.id} · ${t.name} (${t.width}×${t.height})</option>`).join("");
+  $("testChecks").innerHTML = INFO.tests.map((t) =>
+    `<label><input type="checkbox" value="${t.id}" checked>${t.id} ${t.name}</label>`).join("");
+})();
+</script>
+</body>
+</html>
