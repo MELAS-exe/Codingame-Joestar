@@ -263,6 +263,24 @@ tolérance sur une égalité qu'une propagation peut tenir.
   quel à 11:22. Les écarts de 1 à 3 points entre nos versions en classement sont du bruit plus la montée du niveau ;
   la remarque « les versions à 25 ms finissent plus bas » était fausse.
 
+## Les standoffs contre le n° 1 et v16, 2026-12-03 12h
+
+`outils/standoff.py` et `outils/standoff_prep.py` : une planète disputée dont la tolérance est à 0 des deux côtés (écart
+de 2 ou moins) ; comment chacun la ravitaille, et ce qu'il avait préparé avant le blocage. 26 parties contre lui
+(`logs/wasb/`, v5, v7 et v4.1) :
+
+- **20 standoffs : il en gagne 15, nous 0** (5 encore bloqués à la fin). Pendant le blocage, les deux propagent dedans
+  au même rythme (0,29 et 0,27 par tour) ; la différence est à côté : 12,4 unités sur ses voisines tenues contre 3,3,
+  4,0 de tolérance contre 1,4.
+- **Il gagne avant le blocage** : au moment où la planète se bloque, il tient **2,6 voisines** (nous 0,75), avec 14,1
+  unités (4,9) et 6,7 de tolérance (1,7). Nous posons plus à côté de la planète (26,9 contre 22,3) mais sur des voisines
+  qu'on ne tient pas : elles s'érodent ou sont reprises. La planète est plus près de son départ (2,5 contre 3,75) :
+  les standoffs sont chez lui. Rejoint l'observation du joueur : il va à fond sur les planètes autour du goulot.
+- **v16** = v4.1 + voisinage des planètes disputées (voisines tenues, + 0,2 x leurs unités, + 0,5 x leur tolérance,
+  nous moins lui, pondéré comme le verrou de v4.1). Arène contre v4.1 : NW 0,5 +0,75, 1 -0,07, **2 +1,03**, 4 -2,88.
+  Contre le n° 1, mêmes 6 parties test rejouées : **-61 contre -75**, 1 victoire (24-14) contre 0, **standoffs 4 gagnés
+  / 6 perdus contre 0 / 5**. Top 10 en ligne en cours.
+
 ## Outils
 
 - `outils/rules_check.py`, `outils/replay_log.py`, `outils/local_ref.py` : voir le README du jeu.
