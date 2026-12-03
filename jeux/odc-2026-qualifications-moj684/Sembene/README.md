@@ -333,3 +333,18 @@ Same 10 games against #1 (agent 6951910), replayed; total of (our planets − hi
 - v19's Nash step (from `simply_ablaye/bots/bot_v13_nash.cpp`): a matrix of our ≤ 16 best moves × his ≤ 12 likely moves,
   each simulated, the equilibrium by regret matching, then our best answer to his equilibrium mix.
   The biggest gain against #1 is on the 84-planet game: −13 (v17: −50).
+
+## v20: gateway spread race (rejected)
+
+v19's worst game against #1 (934441945, −24): the 24-planet middle has one entrance, planet 16, next to our 10 and his 11.
+Both stacked 16 on turns 2–6 and then fed it by spreads from 10 and 11 (+1 each) on turns 7–11, so it stayed tied.
+On turns 23–25 we stacked at home instead; #1 spread from 11 once more on turn 25 and took the middle (0–10 by turn 28).
+
+| Version | Against #1, same 10 games | Local arena vs v19 |
+|---|---|---|
+| v19 | −73 (1 W, 2 D, 7 L) | |
+| v20: score the margin after next turn's spreads, ours and his (SW 3) | −182 over 9 games | +2.80 |
+| v20b: only his next spread counts (ours can't answer his on the same turn) | −124 (1 W, 2 D, 7 L) | −0.67 |
+
+Neither saved gateway 16 in game 934441945 (still −24 / −26), and both lost much more on the 84-planet game (−50).
+Kept: v19. Player_v20.cpp is the v20b version.
