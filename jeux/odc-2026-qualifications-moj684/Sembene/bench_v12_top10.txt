@@ -1,0 +1,20 @@
+6951910 score 19.0, 80 tours, partie 934282844, ranks scores Jo_Dio 19, We are soo back 21 ; place 2/2
+6951910 score 3.0, 40 tours, partie 934283131, ranks scores Jo_Dio 3, We are soo back 15 ; place 2/2
+6955944 score 31.0, 72 tours, partie 934283534, ranks scores Jo_Dio 31, thing 2 ; place 1/2
+6955944 score 36.0, 162 tours, partie 934283908, ranks scores Jo_Dio 36, thing 45 ; place 2/2
+6955773 score 38.0, 162 tours, partie 934284317, ranks scores Jo_Dio 38, Outliers 42 ; place 2/2
+6955773 score 7.0, 80 tours, partie 934284779, ranks scores Jo_Dio 7, Outliers 33 ; place 2/2
+6954278 score 26.0, 80 tours, partie 934284989, ranks scores Jo_Dio 26, cyberbullies 14 ; place 1/2
+6954278 score 7.0, 80 tours, partie 934285205, ranks scores Jo_Dio 7, cyberbullies 33 ; place 2/2
+6954801 score 10.0, 48 tours, partie 934285586, ranks scores Jo_Dio 10, AgentZ 14 ; place 2/2
+6954801 score 26.0, 80 tours, partie 934285730, ranks scores Jo_Dio 26, AgentZ 12 ; place 1/2
+6954341 score 11.0, 106 tours, partie 934286061, ranks scores Jo_Dio 11, Xaragne 42 ; place 2/2
+6954341 score 13.0, 68 tours, partie 934286311, ranks scores Jo_Dio 13, Xaragne 21 ; place 2/2
+6952936 score 13.0, 50 tours, partie 934286534, ranks scores Jo_Dio 13, Leaders Team 1 12 ; place 1/2
+6952936 score 40.0, 62 tours, partie 934286816, ranks scores Jo_Dio 40, Leaders Team 1 0 ; place 1/2
+6955211 score 29.0, 80 tours, partie 934287171, ranks scores Jo_Dio 29, BoostUCC 7 ; place 1/2
+6955211 score 33.0, 92 tours, partie 934287512, ranks scores Jo_Dio 33, BoostUCC 13 ; place 1/2
+6955466 score 18.0, 72 tours, partie 934287783, ranks scores Jo_Dio 18, Anwtta 17 ; place 1/2
+6955466 score 23.0, 80 tours, partie 934288015, ranks scores Jo_Dio 23, Anwtta 14 ; place 1/2
+6956350 score 23.0, 64 tours, partie 934288131, ranks scores Jo_Dio 23, Joestar 9 ; place 1/2
+6956350 score 20.0, 80 tours, partie 934288316, ranks scores Jo_Dio 20, Joestar 20 ; place 1/2
