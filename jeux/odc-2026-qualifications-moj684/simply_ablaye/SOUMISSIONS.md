@@ -7,3 +7,4 @@ soumissions de l'IDE) : l'API peut afficher l'ancien meilleur score longtemps ap
 |---|---|---|---|---|---|---|
 | 2026-12-03 08:12 | v1 | 22,43 | 100 % | 20e / 41 | glouton : sac à dos sur 5 unités + propagation | 4/4 contre le boss par défaut |
 | 2026-12-03 08:25 | v3 | 30,56 | 100 % | 25e / 194 | simulation exacte + territoire + prédiction adverse, contrôle du temps | 5/6 sur des parties difficiles rejouées |
+| 2026-12-03 08:47 | v5 | en cours | | | v4 (fusion v3 + idées de Sembene v4 : moyenne sur 3 coups adverses, énumération) avec 30 ms de marge | arène : 26-17 contre v3, 36-8 contre Bakugo v1, 28-9 contre Sembene v4 ; 30 ms max sur CG |
