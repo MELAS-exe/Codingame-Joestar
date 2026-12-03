@@ -2,7 +2,8 @@
 
 ## En bref
 
-- **Meilleure soumission :** v1, 29,72 points, 100 %, le 2026-12-03 : [bots/bot_v1.cpp](bots/bot_v1.cpp)
+- **Meilleure soumission :** v3, 33,21 points, 100 %, 50e / 414, le 2026-12-03 : [bots/bot_v3.cpp](bots/bot_v3.cpp)
+- **Leçon clé :** sur CodinGame on ne fait que ~600 simulations par tour (20 000 en local) : mesurer `sims=` dans stderr et tester en local avec `-DSIMCAP=600`, sinon l'arène locale ment.
 - **Langage :** C++
 - **Compte CodinGame partagé avec simply_ablaye** : chaque soumission remplace celle de l'autre, prévenir avant.
 - **Idée principale :** simuler exactement un tour et chercher les 5 placements + la propagation qui maximisent
