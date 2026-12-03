@@ -11,4 +11,4 @@ soumissions de l'IDE) : l'API peut afficher l'ancien meilleur score longtemps ap
 | 2026-12-03 09:25 | v6 | en cours | | | v5 + 3 tours d'usure simulés dans l'évaluation ; budget 25 ms (pic à 63 ms vu avec 30 ms) | arène : 28-8 contre v5, 34-4 contre Sembene v5, 28-15 contre Bakugo v2 ; top 10 : 6 V / 18 |
 | 2026-12-03 11:35 | Bakugo2256 v4.1 (resoumise, 41895682) | en cours | | | remise de la meilleure version classée (38,6) après 4 soumissions plus faibles de l'équipe | |
 | 2026-12-03 11:42 | v13 (v4.1 + équilibre de Nash, 41896059) | 36,98 | 100 % | 16e |  matrice nos coups x ses coups, regret matching, meilleure réponse à l'équilibre | arène 28-16 (64 %) contre v4.1 ; top 10 : 4 V / 5 D, +5 (v4.1 : 2 / 7, -83) |
-| 2026-12-03 13:12 | v20 (alioukun v17 + propagation 1,0, 41899585) | en cours | | | copie du style de yenesaay | yenesaay : +8 (v17 -63) ; top 10 : -85 (v17 -103) |
+| 2026-12-03 13:12 | v20 (alioukun v17 + propagation 1,0, 41899585) | 36,55 | 100 % | 16e | copie du style de yenesaay | yenesaay : +8 (v17 -63) ; top 10 : -85 (v17 -103) |
