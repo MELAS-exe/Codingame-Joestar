@@ -35,11 +35,9 @@
 - `Sembene/outils/replay_log.py log.json` : reconstruit une vraie partie tour par tour (planètes, unités, tolérance).
 - `Sembene/bench.py` : rejoue 14 parties fixes contre le haut du classement (`--replay`) ; à refaire quand les
   adversaires resoumettent (leurs anciens agents ne sont plus jouables).
-- **Soumissions (règles d'équipe, voir AGENTS.md) :** on comprend le jeu avant de soumettre ; au classement on
-  laisse une version **leurre** moins forte, pour que les autres équipes ne testent pas contre notre meilleur bot ;
-  le vrai bot est soumis vers 13:30 UTC au plus tard (seule la dernière soumission compte et son classement prend
-  du temps) ; **une soumission à la fois** : si une soumission est en cours de classement, on attend qu'elle soit
-  finie avant d'en envoyer une autre.
+- **Soumissions (règles d'équipe, voir AGENTS.md) :** on comprend le jeu avant de soumettre ; **une soumission à
+  la fois** : si une soumission est en cours de classement, on attend qu'elle soit finie avant d'en envoyer une
+  autre.
 
 ## Idées à essayer
 

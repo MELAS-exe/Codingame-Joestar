@@ -32,12 +32,6 @@ par plusieurs joueurs et leurs agents. Suis ces règles.
 
 - **Comprendre le jeu avant de soumettre.** Discute du jeu avec ton joueur (règles, ce qui rapporte, ce que font
   les meilleurs) avant de travailler sur une soumission. Ne soumets que si ton joueur le demande.
-- **Stratégie du leurre.** Pendant la compétition, la soumission visible au classement est une version **moins
-  forte** que notre meilleur bot : les autres équipes peuvent tester leurs bots contre nos agents du classement, on
-  ne leur montre pas le meilleur. Le meilleur bot se mesure avec des parties de test (`--replay`, simulateur local),
-  pas en le soumettant.
-- **Le vrai bot est soumis à la fin, assez tôt.** Seule la dernière soumission compte, et son classement prend du
-  temps (plus de 10 minutes) : soumets le meilleur bot au moins 1 h 30 avant la fin, et vérifie qu'il atteint 100 %.
 - **Une soumission à la fois.** Si une soumission est en cours de classement (`cg.py progress` : `in_progress`
   vrai, ou moins de 100 % sur le site), **attends qu'elle soit finie** avant d'en envoyer une autre. Ça vaut aussi
   pour le compte entier : vérifie qu'un coéquipier n'a pas soumis sur le même compte juste avant.
