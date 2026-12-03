@@ -220,3 +220,15 @@ Contre le top 10 : 20 parties de v13 (2 V / 14 D, -5,0 par partie), rejouées av
 
 Classement : alioukun v17 > Sembene v21 > Bakugo v6 ≈ v19. alioukun v17 est la soumission active (41897793, 12:25).
 Rejetés sur v19 (simply_ablaye) : fin de partie « planètes seulement » sur les 8 / 12 derniers tours (16-27, 20-27).
+
+## v20 = alioukun v17 + propagation valorisée (W_SPR 1,0), 12:55-13:15
+
+Style de yenesaay (3e mondial, 1er Sénégalais) contre v17, 11 parties (`outils/style.py`) : il propage 71 % des tours
+en milieu de partie (v17 : 50 %) et 92 % en fin (v17 : 72 %). v17 contre lui : 3 V / 2 N / 6 D.
+
+| Version | 11 parties contre yenesaay (rejouées) | 10 parties contre le top 10 (rejouées) | Arène contre v17 |
+|---|---|---|---|
+| v17 | 1 V / 5 D, -63 | 1 V / 8 D, -103 | — |
+| **v20 : W_SPR 1,0** | **5 V / 3 D, +8** | **1 V / 7 D, -85** | 20 V / 25 D (grandes cartes 4-2) |
+| W_SPR 1,4 | 3 V / 6 D, -21 | | |
+| v18 = v17 + Nash | | 1 V / 6 D (8 parties) | 21 V / 21 D |
