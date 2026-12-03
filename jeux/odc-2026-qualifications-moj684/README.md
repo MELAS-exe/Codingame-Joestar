@@ -27,6 +27,7 @@
 | 2026-12-03 | Sembene | Mettre tout sur une planète disputée où l'adversaire peut encore poser = course aux armements : les deux brûlent leur tolérance pendant que l'autre prend les planètes libres. | Partie reconstruite (`Sembene/outils/replay_log.py`) : 9 planètes contre 16 au tour 5 |
 | 2026-12-03 | Sembene | Prédire le coup adverse avec notre propre recherche vue de son côté (état miroir) et l'ajouter aux hypothèses rapporte beaucoup. Juger un coup sur son pire cas plutôt que la moyenne rapporte moins. | Sembene v3 contre v2 sur 14 mêmes parties en ligne (`--replay`) : +113 contre -4 (9 victoires contre 6) ; variante « pire cas » : +58 |
 | 2026-12-03 | Sembene | Les planètes de départ ne sont pas toujours 0 et 1. | logs des parties de test |
+| 2026-12-03 | Bakugo2256 | Stratégie du 1er (Pikathu, 39,5 pts) : sur une planète disputée il met **3 à 5 unités d'un coup** (jamais 1-2 éparpillées) et gagne le pont ; puis saut de 2 cases (5 unités sur une planète neuve + propagation depuis elle), puis 1 unité sur 5 planètes neuves par tour. Nos unités chutent par attrition (43 contre 54 au tour 12) quand il nous encercle. | 4 parties contre Pikathu rejouées avec `Bakugo2256/outils/replay.py` (0 écart avec le score final) : 6-23, 12-30, 22-62, 23-61 |
 
 ## Outils (Sembene)
 
