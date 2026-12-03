@@ -99,7 +99,7 @@ Constats :
 | fin de partie : planètes seulement dans les 2 derniers tours (ENDT=2) | 12 | 15 | 19 | -0,1 | rejeté |
 | idem dans les 3 derniers tours (ENDT=3) | 11 | 16 | 19 | -1,8 | rejeté |
 
-## Essais sur la copie de v10, série 2 (10:00-10:40)
+## Essais sur la copie de v10, série 2 (09:55-10:10)
 
 **1. Part des combinaisons parcourues par `searchMove` avant le chrono** (sur CodinGame, 10 parties, 228 tours) :
 
