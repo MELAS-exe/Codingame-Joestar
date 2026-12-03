@@ -2,6 +2,7 @@
 
   python bench.py new <bot> <agent_id> [<agent_id> ...] --games 2   joue contre ces adversaires et garde les parties
   python bench.py run <bot>                                         rejoue les parties gardées avec ce bot
+  --file f.json : autre fichier de parties (ex. des parties de classement perdues)
 
 Les parties gardées sont dans bench_games.json. Le score d'une partie = nos planètes - celles de l'adversaire.
 """
@@ -13,7 +14,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CG = os.path.join(HERE, "..", "..", "..", "outils", "cg.py")
-GAMES = os.path.join(HERE, "bench_games.json")
+GAMES = sys.argv[sys.argv.index("--file") + 1] if "--file" in sys.argv else os.path.join(HERE, "bench_games.json")
 CHALLENGE = "odc-2026-qualifications-moj684"
 
 
@@ -26,7 +27,11 @@ def play(bot, extra, save=None):
     if not m:
         return None, line
     scores = [float(x) for x in re.findall(r" (-?[\d.]+)(?:,|$)", m.group(2))]
-    return {"game": int(m.group(1)), "me": scores[0], "them": scores[1], "place": int(m.group(3))}, line
+    place = int(m.group(3))
+    # scores are in seat order: in a replay from the second seat ours is not first, so orient them by our place
+    if scores[0] != scores[1] and (place == 1) != (scores[0] > scores[1]):
+        scores = scores[::-1]
+    return {"game": int(m.group(1)), "me": scores[0], "them": scores[1], "place": place}, line
 
 
 def main():

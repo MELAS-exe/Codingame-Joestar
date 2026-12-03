@@ -161,6 +161,22 @@ v9 remplit donc la règle de CLASSEMENT.md (bat v10 dans l'arène et au moins au
 carte au tour 1 sur stderr (`G n a-b ...`, `P nous eux`), comme nos bots Java, pour que `outils/battles.py` et
 `outils/study.py` puissent relire ses parties de classement (celles de v10 sont illisibles : pas de carte).
 
+## v9 en classement : 36,61 points, 20e (v10 : 37,38), 2026-12-03 10h25
+
+- **Même taux de victoire que v10** : v9 41 V 3 N 12 D (aucun forfait), v10 49 V 6 N 14 D (2 forfaits). L'écart de
+  points vient de qui on bat ou perd, pas d'un jeu plus faible. v9 est très fort en place 0 (25 V 1 N 2 D) et plus
+  faible en place 1 (16 V 2 N 10 D ; v10 : 26 V 5 N 7 D).
+- **Les défaites rejouées** (`v9_losses.json`, `replay_losses_v10.txt`, `replay_losses_v9.txt`, 9 parties rejouables) :
+  v9 en classement -75, **v10 sur les mêmes parties -44, v9 rejouée -30**. Les trois plus grosses défaites (4-20, 4-18,
+  4-17, place 1, petites cartes à poche) sont perdues **à l'identique par v10** : ce n'est pas le terme du mur. Le
+  reste varie beaucoup d'une partie à l'autre pour le même bot (ex. -6 en classement, +27 rejouée) : du bruit.
+- **Faiblesse commune à v9 et v10 : petites cartes à poche (21-27 planètes).** Dans les défaites, égalité au tour 10
+  (169 contre 172 planètes), puis l'adversaire prend le milieu entre les tours 10 et 20 (milieu tenu 54 contre 92 au
+  tour 20) ; on pose plus sur nos propres planètes (2,18 par tour contre 1,88). Exemple 934238102 : personne ne touche
+  les 14 planètes du milieu pendant 13 tours, on a plus d'unités (72 contre 60), puis l'adversaire prend 13 planètes
+  du milieu en 4 tours (tours 14-17) par propagations, et on ne réagit pas.
+- `bench.py` : les rejeux en place 1 lisaient les scores à l'envers (ordre des places) ; corrigé avec la place.
+
 ## Outils
 
 - `outils/rules_check.py`, `outils/replay_log.py`, `outils/local_ref.py` : voir le README du jeu.

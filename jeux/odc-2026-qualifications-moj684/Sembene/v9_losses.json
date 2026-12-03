@@ -1,0 +1,92 @@
+[
+ {
+  "agent": "Z2O-Cyber",
+  "game": 934238102,
+  "diff": -16.0,
+  "seat": 1
+ },
+ {
+  "agent": "UNKNOWNS",
+  "game": 934243127,
+  "diff": -16.0,
+  "seat": 0
+ },
+ {
+  "agent": "Polytalents",
+  "game": 934240148,
+  "diff": -14.0,
+  "seat": 1
+ },
+ {
+  "agent": "Too sus",
+  "game": 934242510,
+  "diff": -14.0,
+  "seat": 1
+ },
+ {
+  "agent": "The Harvesters",
+  "game": 934236075,
+  "diff": -13.0,
+  "seat": 1
+ },
+ {
+  "agent": "Fimbuu",
+  "game": 934243213,
+  "diff": -11.0,
+  "seat": 1
+ },
+ {
+  "agent": "sure",
+  "game": 934241507,
+  "diff": -10.0,
+  "seat": 1
+ },
+ {
+  "agent": "Data Masters",
+  "game": 934245845,
+  "diff": -6.0,
+  "seat": 1
+ },
+ {
+  "agent": "The Code Team",
+  "game": 934233325,
+  "diff": -3.0,
+  "seat": 1
+ },
+ {
+  "agent": "Fimbuu",
+  "game": 934239954,
+  "diff": -3.0,
+  "seat": 0
+ },
+ {
+  "agent": "Ded_Sec",
+  "game": 934237150,
+  "diff": -2.0,
+  "seat": 1
+ },
+ {
+  "agent": "Antsika",
+  "game": 934241819,
+  "diff": -1.0,
+  "seat": 1
+ },
+ {
+  "agent": "CCMC_Team",
+  "game": 934237251,
+  "diff": 0.0,
+  "seat": 0
+ },
+ {
+  "agent": "Z2O-Cyber",
+  "game": 934238170,
+  "diff": 0.0,
+  "seat": 1
+ },
+ {
+  "agent": "sure",
+  "game": 934240403,
+  "diff": 0.0,
+  "seat": 1
+ }
+]
