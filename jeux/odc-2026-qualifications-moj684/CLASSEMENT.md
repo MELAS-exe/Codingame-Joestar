@@ -14,7 +14,8 @@ Avant : Sembene v9 (41892358) 36,61 points, 20e. En test : Sembene v12 = v4.1 + 
 
 **Sembene v14b (41894916, 11:13 UTC) : 35,11 points, 36e, 100 %** (v4.3 + renumérotation). Constat : les versions à
 25 ms finissent toutes plus bas que celles à 28 ms (v9 36,61, v4.3 35,61, v14b 35,11 contre v10 37,38, v4.2 37,42,
-v4.1 38,50). Le meilleur bot connu reste **Bakugo2256 v4.1 (28 ms)**.
+v4.1 38,50). Le meilleur bot connu reste **Bakugo2256 v4.1 (28 ms)** : **resoumis tel quel à 11:22 UTC (41895260), classement en
+cours, ne soumettez rien d'autre avant la fin.**
 
 | Joueur | Points | Complétion | Rang | Version | Fichier | Date |
 |---|---|---|---|---|---|---|
