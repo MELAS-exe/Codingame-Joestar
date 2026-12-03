@@ -38,6 +38,27 @@ def play(path, verbose):
     u[0][s0], tol[0][s0], u[1][s1], tol[1][s1] = 5, 4, 5, 4
     st = [defaultdict(float) for _ in range(2)]
     curve = []
+    from collections import deque
+
+    def bfs(src):
+        dd = [10 ** 9] * n
+        dd[src] = 0
+        q = deque([src])
+        while q:
+            x = q.popleft()
+            for y in adj[x]:
+                if dd[y] > dd[x] + 1:
+                    dd[y] = dd[x] + 1
+                    q.append(y)
+        return dd
+    d0, d1 = bfs(s0), bfs(s1)
+    zone = ["chez nous" if d0[i] < d1[i] else ("chez eux" if d1[i] < d0[i] else "milieu (même distance)")
+            for i in range(n)]
+    home = [[i for i in range(n) if zone[i] == z] for z in ("chez nous", "chez eux")]
+    wall = [[i for i in home[p] if any(j not in home[p] for j in adj[i])] for p in range(2)]
+    st[0]["mur : planètes du mur défensif"] += len(wall[0])
+    st[1]["mur : planètes du mur défensif"] += len(wall[1])
+    first_in = [None, None]
     for t in range(0, len(outs) - 1, 2):
         acts = [parse_act(outs[t]["stdout"]), parse_act(outs[t + 1]["stdout"])]
         own = [owner(u[0][i], u[1][i]) for i in range(n)]
@@ -115,9 +136,52 @@ def play(path, verbose):
             st[p]["planètes prises au total"] += sum(1 for i in range(n) if own[i] == side[p] and before_own[i] != side[p])
             st[p]["planètes perdues au total"] += sum(1 for i in range(n) if own[i] != side[p] and before_own[i] == side[p])
         curve.append((own.count(1), own.count(-1), sum(u[0]), sum(u[1]), sum(tol[0]), sum(tol[1])))
+        for p in range(2):
+            if first_in[p] is None and any(own[i] == -side[p] for i in home[p]):
+                first_in[p] = t // 2 + 1
+                via = [i for i in home[p] if own[i] == -side[p]]
+                st[p]["mur : première planète perdue chez soi était du mur"] += all(i in wall[p] for i in via)
+        if t // 2 + 1 in (10, 20):
+            for p in range(2):
+                o = 1 - p
+                st[p][f"mur : tolérance à soi restante sur son mur au tour {t // 2 + 1:2d}"] += sum(tol[p][i] for i in wall[p])
+                st[p][f"mur : tolérance de l'autre restante sur son mur au tour {t // 2 + 1:2d}"] += sum(tol[o][i] for i in wall[p])
+                st[p][f"mur : planètes du mur tenues et définitives au tour {t // 2 + 1:2d}"] += sum(
+                    1 for i in wall[p] if own[i] == side[p] and (tol[o][i] == 0 or u[p][i] - u[o][i] >= 5 * tol[o][i] + 2))
+        if t // 2 + 1 in (5, 10, 20):
+            for p in range(2):
+                st[p][f"mur : planètes du mur tenues au tour {t // 2 + 1:2d}"] += sum(own[i] == side[p] for i in wall[p])
+                st[p][f"mur : planètes du mur prises par l'autre au tour {t // 2 + 1:2d}"] += sum(own[i] == -side[p] for i in wall[p])
+        if t // 2 + 1 in (3, 5, 10, 15, 20, 25, 30):
+            for p in range(2):
+                st[p][f"unités au tour {t // 2 + 1:2d}"] += sum(u[p])
+                st[p][f"chez nous tenu au tour {t // 2 + 1:2d}"] += sum(1 for i in range(n) if own[i] == side[p] and zone[i] == ("chez nous" if p == 0 else "chez eux"))
+                st[p][f"chez l'autre tenu au tour {t // 2 + 1:2d}"] += sum(1 for i in range(n) if own[i] == side[p] and zone[i] == ("chez eux" if p == 0 else "chez nous"))
+                st[p][f"parties encore en cours au tour {t // 2 + 1:2d}"] += 1
+                st[p][f"milieu tenu au tour {t // 2 + 1:2d}"] += sum(1 for i in range(n) if own[i] == side[p] and zone[i].startswith("milieu"))
+                st[p][f"planètes au tour {t // 2 + 1:2d}"] += own.count(side[p])
+        for p in range(2):
+            mine = [i for i in range(n) if own[i] == side[p]]
+            front = sum(1 for i in mine if any(own[j] == -side[p] for j in adj[i]))
+            st[p]["frontière : planètes à nous touchant l'adversaire"] += front
+            st[p]["intérieur : planètes à nous sans voisine adverse"] += len(mine) - front
         if verbose:
-            print(f"t{t // 2 + 1:2d} {own.count(1):2d}/{own.count(-1):2d} unités {sum(u[0]):3d}/{sum(u[1]):3d} "
+            mz = [i for i in range(n) if zone[i].startswith("milieu")]
+            print(f"t{t // 2 + 1:2d} milieu {sum(own[i] == 1 for i in mz):2d}/{sum(own[i] == -1 for i in mz):2d} de {len(mz):2d}  "
+                  f"{own.count(1):2d}/{own.count(-1):2d} unités {sum(u[0]):3d}/{sum(u[1]):3d} "
                   f"érosion {len(loss[0])}/{len(loss[1])}  nous {acts[0]}  eux {acts[1]}")
+    for p in range(2):
+        st[p]["mur : parties où l'autre entre chez soi"] += first_in[p] is not None
+        st[p]["mur : tour moyen où l'autre entre (somme)"] += first_in[p] or 0
+    # who holds what at the end, by zone (zones seen from player 0 = us)
+    for p in range(2):
+        for i in range(n):
+            z = zone[i] if p == 0 else {"chez nous": "chez eux", "chez eux": "chez nous"}.get(zone[i], zone[i])
+            if own[i] == side[p]:
+                st[p]["fin : planètes tenues " + z] += 1
+    for i in range(n):
+        st[0]["fin : planètes de la zone " + zone[i]] += 1
+        st[1]["fin : planètes de la zone " + {"chez nous": "chez eux", "chez eux": "chez nous"}.get(zone[i], zone[i])] += 1
     return name, n, st, curve, d.get("scores")
 
 

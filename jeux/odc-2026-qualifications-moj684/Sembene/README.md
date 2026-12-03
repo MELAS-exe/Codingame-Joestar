@@ -2,8 +2,9 @@
 
 ## En bref
 
-- **Soumission en cours :** **v7** (soumission 41889202, 2026-12-03 9h14 UTC) :
-  [bots/Player_v7.java](bots/Player_v7.java). À 94 % du classement : 30,68 points, rang 72 / 378.
+- **Dernière soumission :** **v7** (soumission 41889202, 2026-12-03 9h14 UTC) :
+  [bots/Player_v7.java](bots/Player_v7.java). 30,68 points, rang 72 / 378 à 94 % du classement, puis remplacée
+  par une soumission C++ d'un coéquipier à 9h25 (même compte).
 - **Langage :** Java
 - **Idée principale :** simuler exactement un tour (règles vérifiées sur de vraies parties) et chercher le meilleur
   coup (5 placements + propagation) contre le coup adverse prédit par la même recherche vue de son côté.
@@ -76,8 +77,63 @@ de 154 planètes au total. Par tour, nous / lui :
 - Préférer une attaque à fond sur une seule planète plutôt que plusieurs attaques partielles (bonus quand
   l'attaque prend la planète, pénalité pour les unités laissées sur une planète qu'on ne prend pas).
 - Bonus de compacité : planètes à nous dont la majorité des voisines est à nous (elles ne s'érodent pas).
-- Mesures d'ablation locales (v6 contre variantes, 80-89 cartes) : sans le terme UNITS -0,51 planète / partie,
-  sans BLOCK -0,47, sans poches -0,29 : le terme d'unités aide déjà un peu, il est trop faible.
+- Mesures d'ablation locales (v6 contre variantes, 80-89 cartes) : **sans le terme ERODE -2,81 planètes / partie**
+  (la partie de v6 qui rapporte le plus), sans UNITS -0,51, sans BLOCK -0,47, sans poches -0,29, poches à 8
+  -1,61. Même compté sur un seul tour, l'érosion est ce qui rapporte le plus : la compter sur plusieurs tours est
+  la piste n° 1. UNITS à 1,0 au lieu de 0,4 : +0,83 planète / partie.
+
+## Pourquoi v7 est faible (77 parties de classement, soumission 41889202)
+
+v7 a joué 77 parties avant d'être remplacée (à 94 %, 30,68 points, rang 72 / 378) : 51 victoires, 2 nulles,
+24 défaites. Parties récupérées avec `outils/battles.py` (nos logs de classement contiennent notre stderr, donc la
+carte), étudiées avec `outils/study.py`. Zones : « chez nous » = planètes plus proches de notre départ, « milieu »
+= même distance des deux départs (les poches en font partie), « chez eux ».
+
+1. **2 parties perdues par timeout (2,6 %)**, tours 17 et 22, les deux à la 2e place : « did not provide 6 input
+   lines in due time ». La recherche s'arrête à 38 ms après la lecture : 12 ms de marge seulement pour Java (GC)
+   et les serveurs lents. À corriger : environ 30 ms au total.
+2. **Cartes à poche : 20 victoires, 15 défaites** (écart moyen +3,5) ; cartes ouvertes : 31 victoires, 9 défaites
+   (+16,8).
+3. **On ne défend pas chez nous.** Dans les défaites, à la fin, l'adversaire tient 151 planètes de notre zone et
+   nous 148 ; nous tenons 21 planètes de la sienne. Sur les cartes à poche perdues : notre zone 52 à nous, 98 à
+   lui. Exemple 934101571 (28 planètes, poche de 13 derrière la porte 14) : on prend 13 des 14 planètes du milieu
+   au tour 9, mais il prend nos 7 planètes par la planète 1 laissée seule ; poche + porte = la moitié de la carte,
+   on perd 12-16. Le bonus de poche de v7 (jusqu'à 2 × 3 par planète ouverte, environ 8 planètes) nous fait
+   abandonner la maison.
+4. **La partie se perd entre les tours 10 et 25.** Défaites : planètes à égalité au tour 10 (360 contre 357) et
+   on mène au milieu (109 contre 71) ; puis nos unités décrochent (843 contre 958 au tour 10, 1 214 contre 1 861
+   au tour 30) et il prend notre zone (46 planètes chez nous au tour 10, 106 au tour 25).
+5. **Il attaque à fond, on défend au compte-gouttes.** Défaites : 17 % de ses tours = 5 unités sur une de nos
+   planètes (nous : 3 %). On pose 2,0 unités par tour sur nos planètes, réparties : notre marge vaut au plus 4
+   dans l'évaluation (0,6 × min(marge, 4)), donc aucune planète n'est jamais protégée contre une pile de 5.
+6. **Contre les meilleurs, on perd aussi l'ouverture.** Contre le n° 1 : milieu tenu au tour 5 : 20 contre 61
+   sur 16 parties. Il pose 5 unités sur une planète neuve au bord de sa zone et propage depuis elle le même tour
+   (saut) : 4-5 planètes neutres prises par tour.
+
+### Le mur (idée du joueur, 2026-12-03)
+
+Un **mur défensif** = les planètes de notre zone qui touchent le milieu ou la zone adverse. Tenu, il ferme notre
+zone : l'adversaire ne peut poser que sur une planète où il a des unités ou voisine d'une planète qu'il contrôle.
+Mesures (`outils/walls.py` sur 75 cartes, `study.py` sur les parties) :
+
+- **Il est court** : 3,5 planètes en moyenne (1 à 2 sur un tiers des cartes), à 2-4 cases du départ. Le mur qui
+  ferme notre zone + le milieu fait 3,7 planètes et donne 66 % de la carte.
+- **Il résiste à l'érosion** : 95 % de ses planètes ont au moins autant de voisines à nous que de voisines
+  adverses quand notre côté est rempli (l'érosion demande strictement plus de voisines adverses).
+- **Qui casse le mur de l'autre gagne** : au tour 20, dans nos victoires on a pris 58 % du mur adverse et perdu 16 %
+  du nôtre ; dans nos défaites on a perdu 38 % du nôtre et pris 22 % du sien ; contre le n° 1, 39 % perdu, 10 %
+  pris.
+- **On brûle notre tolérance au lieu de la sienne** : défaites, tour 20 : il nous reste 46 % de notre tolérance
+  sur notre mur, à l'attaquant 58 % de la sienne. Quasi aucune planète de mur n'est « définitive » (tolérance
+  adverse à 0, ou marge > 5 × sa tolérance restante) : 4 sur 69 pour nous, 14 pour eux. Personne ne joue le mur.
+- Règles qui rendent le mur solide : la propagation ignore la tolérance (+1 sur chaque voisine) ; une pile de 5
+  coûte 1 point de tolérance comme une unité seule ; une marge de 6 ou plus résiste à une attaque de 5 en un tour ;
+  les unités de l'attaquant sur une planète du mur s'érodent si nos voisines y sont plus nombreuses.
+
+**v8 proposée :** mur défensif calculé au tour 1 ; marge de sécurité valorisée jusqu'à 6-7 sur les planètes du
+mur (pas 4) ; bonus quand une planète du mur est définitive ; planètes neutres derrière un mur tenu comptées
+presque comme à nous ; tolérance restante sur le mur valorisée (défendre par piles de 5) ; bonus de poche plafonné
+(ne jamais vider la maison) ; érosion sur plusieurs tours, UNITS 1,0 ; budget de temps 30 ms.
 
 ## Outils
 
@@ -87,3 +143,6 @@ de 154 planètes au total. Par tour, nous / lui :
 - `outils/study.py logs... [--turns]` : statistiques par joueur sur de vraies parties (érosion, placements,
   propagations, attaques, concentration).
 - `outils/maps.py [--save cartes.txt]` : catalogue des cartes (poches à 1 ou 2 portes, partie miroir).
+- `outils/battles.py fetch|report <submission_id>` : récupère les parties de classement d'une soumission (format
+  des logs de test, nous = joueur 0) et les classe par type de carte, place, taille.
+- `outils/walls.py` : le mur défensif et offensif sur chaque carte (taille, résistance à l'érosion, coupe minimale).
