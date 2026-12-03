@@ -2,7 +2,7 @@
 
 ## En bref
 
-- **Soumission en cours :** **v10** (soumission `41890452`, 2026-12-03 09:38 UTC) : [bots/bot_v10.cpp](bots/bot_v10.cpp)
+- **Meilleure soumission :** **v10**, **37,38 points** (100 %, **13e / 439**), le 2026-12-03 : [bots/bot_v10.cpp](bots/bot_v10.cpp)
 - **Langage :** C++ (`-O3 -std=c++17`)
 - **Compte partagé :** `Alioukun221` (vérifier `in_progress == false` avant toute soumission).
 - **Idée principale :** pipeline complet inspiré de la physique et du méta Bot Programming :
