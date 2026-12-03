@@ -38,3 +38,9 @@ Essais 11:15-11:30 (non soumis) : minimax profondeur 1 + alpha-bêta (Neumann/Ja
 | D : + territoire bloqué de Sembene v22 (poids 1,0) | -57 | -24 | -81 |
 | C : POCKW 0 -> 1,0 | -64 | -57 | -121 |
 Tout ce qui pousse le territoire aide contre Insomniacc et coûte plus contre yenesaay. v20 reste la meilleure : la garder jusqu'à 15:00.
+| Variante (suite, 14:00-14:06) | Insomniacc | yenesaay | Total |
+|---|---|---|---|
+| E : W_ROB 0,55 -> 0,75 | -22 | -27 | -49 |
+| F : BALPHA 0,3 -> 0,5 (bandit plus rapide) | -16 | -23 puis -42 (moy. -32) | ~-48 |
+| v20 rejouée contre yenesaay | | +49 puis +19 (moy. +34) | ~-30 |
+Bruit mesuré : ~30 points sur 6 parties. E et F gagnent ~45 contre Insomniacc mais perdent ~60 contre yenesaay : v20 reste devant.
