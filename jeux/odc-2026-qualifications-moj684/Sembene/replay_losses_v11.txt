@@ -1,0 +1,10 @@
+Z2O-Cyber partie 934238102: 4-20 (écart -16, référence -16)
+UNKNOWNS partie 934243127: 12-24 (écart -12, référence -16)
+Too sus partie 934242510: 11-11 (écart +0, référence -14)
+The Harvesters partie 934236075: 4-17 (écart -13, référence -13)
+934241507 PROBLÈME 
+Data Masters partie 934245845: 19-20 (écart -1, référence -6)
+934237251 PROBLÈME 
+Z2O-Cyber partie 934238170: 20-20 (écart +0, référence +0)
+934240403 PROBLÈME 
+TOTAL écart -42 (référence -65), 0/9 gagnées  [Player_v11.cpp]

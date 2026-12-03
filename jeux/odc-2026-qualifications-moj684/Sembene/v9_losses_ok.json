@@ -1,0 +1,56 @@
+[
+ {
+  "agent": "Z2O-Cyber",
+  "game": 934238102,
+  "diff": -16.0,
+  "seat": 1
+ },
+ {
+  "agent": "UNKNOWNS",
+  "game": 934243127,
+  "diff": -16.0,
+  "seat": 0
+ },
+ {
+  "agent": "Too sus",
+  "game": 934242510,
+  "diff": -14.0,
+  "seat": 1
+ },
+ {
+  "agent": "The Harvesters",
+  "game": 934236075,
+  "diff": -13.0,
+  "seat": 1
+ },
+ {
+  "agent": "sure",
+  "game": 934241507,
+  "diff": -10.0,
+  "seat": 1
+ },
+ {
+  "agent": "Data Masters",
+  "game": 934245845,
+  "diff": -6.0,
+  "seat": 1
+ },
+ {
+  "agent": "CCMC_Team",
+  "game": 934237251,
+  "diff": 0.0,
+  "seat": 0
+ },
+ {
+  "agent": "Z2O-Cyber",
+  "game": 934238170,
+  "diff": 0.0,
+  "seat": 1
+ },
+ {
+  "agent": "sure",
+  "game": 934240403,
+  "diff": 0.0,
+  "seat": 1
+ }
+]

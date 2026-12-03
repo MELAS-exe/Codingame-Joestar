@@ -177,6 +177,21 @@ carte au tour 1 sur stderr (`G n a-b ...`, `P nous eux`), comme nos bots Java, p
   du milieu en 4 tours (tours 14-17) par propagations, et on ne réagit pas.
 - `bench.py` : les rejeux en place 1 lisaient les scores à l'envers (ordre des places) ; corrigé avec la place.
 
+## v11-v12 : la course à la porte, 2026-12-03 11h
+
+- **Ce qui perd nos petites poches** (parties 934238102 et 934236075, perdues à l'identique par v9 et v10) : les deux
+  bots vident leur tolérance sur la porte commune (25 contre 25, tolérance 0 des deux côtés). Ensuite la porte ne
+  bouge plus que par propagation (+1 par tour au plus) : l'adversaire recharge sa voisine de la porte en propageant
+  depuis la planète d'avant (2 et 8 vers 4), propage dans la porte (25 contre 24), puis inonde le milieu.
+- **v11** = v9 + terme « course à la porte » (tolérance et unités des voisines, un cinquième de l'anneau suivant) :
+  arène contre v10 +1,59 (poids 8), +2,79 (3), -0,27 (20), donc pas mieux que v9 (+2,81) ; en ligne, sauve 1 des 3
+  défaites identiques. Abandonnée.
+- **Bakugo2256 a trouvé la même chose** (« planète verrouillée », pondérée par la zone que la porte ferme) : v4.1 =
+  v10 + verrou + pragma O3 de v9 = **38,32 points, 9e**, record de l'équipe.
+- **v12** = v4.1 + les ajouts de v9 (tolérance sur le mur, 25 ms, sécurité de temps, carte sur stderr), fichier
+  assemblé par Bakugo2256 (`Bakugo2256/outils/v5_essai_sembene_v9_plus_verrou.cpp`). Mesures en cours : arène contre
+  v4.1, et top 10 en ligne (`bench_v12_top10.txt`, rejoué par v4.1 dans `bench_v41_top10.txt`).
+
 ## Outils
 
 - `outils/rules_check.py`, `outils/replay_log.py`, `outils/local_ref.py` : voir le README du jeu.
