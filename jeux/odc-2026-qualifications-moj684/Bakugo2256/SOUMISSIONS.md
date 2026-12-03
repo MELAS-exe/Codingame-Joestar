@@ -44,4 +44,5 @@ Tout ce qui pousse le territoire aide contre Insomniacc et coûte plus contre ye
 | F : BALPHA 0,3 -> 0,5 (bandit plus rapide) | -16 | -23 puis -42 (moy. -32) | ~-48 |
 | v20 rejouée contre yenesaay | | +49 puis +19 (moy. +34) | ~-30 |
 Bruit mesuré : ~30 points sur 6 parties. E et F gagnent ~45 contre Insomniacc mais perdent ~60 contre yenesaay : v20 reste devant.
-| 2026-12-03 14:39 | alioukun v21 (fichier fourni par le joueur, copie bots/alioukun_v21_soumise.cpp) | en cours | | | soumise à la demande du joueur, remplace Sembene v29 (41902691) | banc 6 graines : Insomniacc -28, yenesaay -21 |
+| 2026-12-03 14:38 | alioukun v21 (41902858, fichier fourni par le joueur) | remplacée avant la fin | | | soumise à la demande du joueur, remplace Sembene v29 (41902691) | banc 6 graines : Insomniacc -28, yenesaay -21 |
+| 2026-12-03 15:00 | **fin** | 31,65 | 100 % | 74e / 569 | dernière soumission active du compte : 41903361 (soumise après v21 par un coéquipier) ; ma resoumission de v4.1 à 15:00:08 refusée (concours terminé) | |
