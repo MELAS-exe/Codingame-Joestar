@@ -22,3 +22,8 @@ Essais 11:15-11:30 (non soumis) : minimax profondeur 1 + alpha-bêta (Neumann/Ja
 | 2026-12-03 12:15 | v5 (non soumise) | | | | Sembene v19 + évaluation accélérée (jeu identique) | 0 écart ; à mi-temps 58-59 (+25) contre v19 : v19 n'est pas limité par le temps comme v4.1, pas de gain |
 | 2026-12-03 13:05 | v6 (non soumise) | | | | Sembene v19 + règle des nourrisseurs (tir si le nourrisseur reste à nous, remplissage sous menace, pas de propagation depuis une porte perdue) | local +512 (98-71) contre v19 ; contre yenesaay (6e, mêmes 10 graines) : **-108 contre -10 pour v19** -> rejetée ; Insomniacc a resoumis pendant le banc (parties impossibles) |
 | 2026-12-03 13:50 | Sembene v19 resoumise (fichier Sembene/bots/Player_v19.cpp inchangé) | en cours | | | v21 a fini à 34,55 (37e) sous v19 (37,27) ; banc : v19 -10/-17 contre v21 -23/-81 (yenesaay / Insomniacc) | |
+
+**v7 « méthode claire »** (`bots/bot_v7_clair.cpp`, écrit de zéro, ~280 lignes) : minimax profondeur 1 sur des coups concentrés (5 sur p, 5 + propagation, 5 + propagation depuis un stock, 4/1), évaluation courte (planètes après 2 tours d'érosion, unités, territoire, compacité, tolérance de front, portes). Réglages (macros) contre Sembene v19 en local à vitesse CG, 194 parties :
+- unités 1,0 : 53-129 ; **unités 2,5 : 90-92** ; 4,0 : -326 ; territoire, portes, largeur, compacité, tolérance, érosion 3, verrou : tous pires.
+- mélange pire cas / moyenne (ROB) : **0,5 : 97-91 (+70)** ; 0,7 + potentiel de propagation 1,5 : 99-83 (+49) ; 0,7 : -196.
+- en ligne (mêmes graines, mêmes agents), minimax pur (unités 2,5) : **Insomniacc -49 contre -106 pour v19**, mais **yenesaay -176 contre -10**. Variantes ROB en cours de test contre yenesaay.
