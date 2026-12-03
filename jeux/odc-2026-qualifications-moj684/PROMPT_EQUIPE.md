@@ -21,7 +21,7 @@ Lis d'abord :
 1. `jeux/odc-2026-qualifications-moj684/Sembene/ANALYSE_N1.md` : où v19 perd contre le n° 1, partie par partie, et
    ce qu'on aurait dû jouer.
 2. Les dernières sections de `Sembene/README.md` (v16 à v20 : ce qui a marché et ce qui a échoué, avec les chiffres).
-3. `CLASSEMENT.md` et `SOUMISSIONS.md`.
+3. `CLASSEMENT.md` et `Sembene/SOUMISSIONS.md`.
 
 **Le test de référence** (depuis `jeux/odc-2026-qualifications-moj684/Sembene`) :
 - Rejouer les 10 parties contre le n° 1 avec ton bot :
@@ -59,7 +59,7 @@ Lis d'abord :
   derniers commits (`git log`) pour voir si un coéquipier vient de soumettre. Une nouvelle soumission coupe le
   classement de la précédente.
 - On ne soumet que si la version fait mieux que v19 sur les 10 parties contre le n° 1, et quand la personne qui
-  pilote le demande. Annonce-le dans un commit (« vXX soumise ») et note le résultat dans `SOUMISSIONS.md` et
+  pilote le demande. Annonce-le dans un commit (« vXX soumise ») et note le résultat dans le `SOUMISSIONS.md` de ton dossier et
   `CLASSEMENT.md` une fois à 100 %.
 - Les scores ne se comparent qu'à la même heure (le niveau monte, ±3 points de bruit).
 - Garde tes fichiers dans ton dossier ; note chaque essai (même raté, avec ses chiffres) dans ton README ; commite
