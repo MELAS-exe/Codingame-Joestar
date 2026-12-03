@@ -229,6 +229,30 @@ budget 25 ms : max 25,7 / 25,6 / 30,3 ms ; 32 ms : max 34,2 / 30,1 / 31,7 ; **36
 fois sur 350 tours : à 25 ms on reste sous 46 ms, à 32 ms un pic dépasse 50. On garde **25 ms** ; 28-30 ms donnerait
 ~20 % de recherche en plus (environ +0,7 planète / partie) contre un risque de forfait.
 
+## Comment joue « We are soo back » (n° 1), 6 parties test contre v4.1, 2026-12-03 11h30
+
+v4.1 perd 5 parties sur 6, 1 nulle (logs : `logs/wasb/`). Chacun garde sa maison (53 contre 54 planètes au tour 10, sur
+les 6 parties), mais **il prend le milieu dans l'ouverture** : milieu tenu au tour 3 : 10 contre 1 ; tour 5 : 25 contre
+7 ; tour 10 : 49 contre 13 ; en fin de partie 81 contre 8. Après le tour 10, les deux ne gagnent presque plus rien.
+
+| Tours 1 à 10, par tour | v4.1 | n° 1 |
+|---|---|---|
+| Planètes gagnées | 1,30 | **2,00** |
+| Propagations | 0,35 | **0,47** |
+| Planètes prises par propagation | 1,76 | **2,50** |
+| Planètes où il pose (tolérance dépensée) | 1,80 | **1,57** |
+| Les 5 unités sur une seule planète | 48 % | **63 %** |
+
+**Le geste clé** (partie test 934393920, 27 planètes) : la planète 14 du milieu touche nos deux zones. Nous y posons nos
+5 unités à chaque tour (tours 2 à 6), sa tolérance tombe de 4 à 0 et elle reste à égalité (19-19). Lui tient l'égalité
+surtout avec des **propagations** : au tour 4, il pose 5 sur le carrefour 15 et propage : +1 sur 14 (égalité gardée
+gratuitement) et 4 planètes du milieu prises d'un coup (20, 21, 22, 26). Il garde 1 de tolérance sur 14 (nous 0),
+casse l'égalité au tour 7, puis prend le reste du milieu.
+
+**À copier** : dans l'ouverture, empiler 5 sur un carrefour à soi et propager (beaucoup de planètes libres prises, +1
+sur les planètes disputées voisines) plutôt que poser à répétition sur une planète disputée ; ne jamais brûler sa
+tolérance sur une égalité qu'une propagation peut tenir.
+
 ## Outils
 
 - `outils/rules_check.py`, `outils/replay_log.py`, `outils/local_ref.py` : voir le README du jeu.
