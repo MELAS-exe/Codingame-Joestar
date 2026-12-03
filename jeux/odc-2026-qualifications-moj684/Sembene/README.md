@@ -189,8 +189,8 @@ carte au tour 1 sur stderr (`G n a-b ...`, `P nous eux`), comme nos bots Java, p
 - **Bakugo2256 a trouvé la même chose** (« planète verrouillée », pondérée par la zone que la porte ferme) : v4.1 =
   v10 + verrou + pragma O3 de v9 = **38,32 points, 9e**, record de l'équipe.
 - **v12** = v4.1 + les ajouts de v9 (tolérance sur le mur, 25 ms, sécurité de temps, carte sur stderr), fichier
-  assemblé par Bakugo2256 (`Bakugo2256/outils/v5_essai_sembene_v9_plus_verrou.cpp`). Mesures en cours : arène contre
-  v4.1, et top 10 en ligne (`bench_v12_top10.txt`, rejoué par v4.1 dans `bench_v41_top10.txt`).
+  assemblé par Bakugo2256 (`Bakugo2256/outils/v5_essai_sembene_v9_plus_verrou.cpp`). Arène contre v4.1 (même code, mur
+  coupé, 28 ms) : **+2,51 / partie, 80 V sur 150, 28 nuls**. En cours : et top 10 en ligne (`bench_v12_top10.txt`, rejoué par v4.1 dans `bench_v41_top10.txt`).
 
 ## Outils
 
