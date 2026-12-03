@@ -317,3 +317,19 @@ What v17 did on the same map: spread its placements over 4–5 of #1's planets (
 took none of them, and lost the middle 1–2 by turn 10.
 
 Next: concentrate attacks (one target per turn, the same until it falls) and keep the middle hubs before attacking.
+
+## v18 (focus) and v19 (+ Sy Ndaw's Nash step), against #1
+
+Same 10 games against #1 (agent 6951910), replayed; total of (our planets − his):
+
+| Version | Total | Local arena |
+|---|---|---|
+| v16 | −171 | |
+| v17 = v16 + gateway control | −104 | +3.04 vs v16 |
+| v18 = v17 + focus penalty (FW 3, one enemy target per turn) | −150 | +0.25 vs v17 |
+| **v19 = v17 + Nash step of simply_ablaye v13 (FW 0)** | **−73** | −0.25 vs v18 (with FW 3) |
+
+- v18 won the Antsika map (seed 941895870) 20–17 where v17 lost 16–22, but lost more elsewhere: the focus penalty is off in v19.
+- v19's Nash step (from `simply_ablaye/bots/bot_v13_nash.cpp`): a matrix of our ≤ 16 best moves × his ≤ 12 likely moves,
+  each simulated, the equilibrium by regret matching, then our best answer to his equilibrium mix.
+  The biggest gain against #1 is on the 84-planet game: −13 (v17: −50).
