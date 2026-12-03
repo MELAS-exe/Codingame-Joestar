@@ -422,3 +422,23 @@ Où le top 3 nous bat (60 parties par adversaire, toutes versions) : à égalit�
 le seul qui gagne nettement (-41) : il tient plus le milieu au tour 10 (5,45 planètes contre 4,25) et creuse l'écart
 entre les tours 10 et 20 (15,7 contre 12,9), malgré plus d'érosion que nous. La graine 55 coûtait -15 à v19 et v22
 contre les trois ; v24 et v25 la jouent à 0 / +5.
+
+## Nouvelle base : simply_ablaye v20 (36,55 points, 16e), 2026-12-03 13h30-13h40
+
+v26 = simply_ablaye v20 (= alioukun v17 + W_SPR 1,0), copiée depuis la soumission 41899585. Contre le top 3 (5 graines) :
+nb777 +49, kukuna -10, yenesaay +14 = **+53**. Profil (`outils/top_study.py v26`) : fort contre nb777 (milieu au tour 10
+6,6 contre 4,4 ; érosion 1,7 contre 2,5 ; 21 planètes contre 11 à la fin) ; perd le milieu contre kukuna (4,4 contre 7,2)
+et yenesaay (3,4 contre 4,8) ; la graine 55 coûte -15 / -15 / -10 contre les trois.
+
+- **v27** = v26 + territoire (W_TERR 2) : arène +0,5 à +1,1 contre v26, mais top 3 **-81** (nb777 -60). Abandonné.
+- **v28** = v26 + propagation obligatoire au tour 1 : top 3 **-31**. Ne règle pas la graine 55.
+
+**Le bruit domine** : dans les 12 parties où v26 propageait déjà au tour 1, v28 joue le même code, et pourtant nb777
+graine 11 passe de +40 à -7, graine 33 de +32 à 0. Une partie varie d'environ ±45 d'un passage à l'autre : une série de
+15 parties a un bruit de l'ordre de ±80. Aucun des écarts du jour contre le top 3 (v24 +33, v26 +53, v27 -81, v28 -31)
+n'est sûr. Le classement de CodinGame (des centaines de parties) reste la seule mesure fiable : v20 36,55 (16e).
+
+**Graine 55 (23 planètes, pont 8 entre notre 5 et son 4)** : l'adversaire met 5 sur 4 au tour 1, puis au tour 2 pose 5
+sur le pont et propage depuis 4 : 6 contre 5, il prend le pont puis la carte (4-19). v20 met 3 sur 5 au tour 1 : 4
+unités au tour 2, pas de propagation possible. v24 met 5 sur 5 et propage au tour 2 : 6-6, 0 à la fin. Règle à tester :
+au tour 1, empiler 5 sur notre planète voisine du pont disputé pour pouvoir propager dedans au tour 2.

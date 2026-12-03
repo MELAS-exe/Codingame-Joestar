@@ -26,21 +26,33 @@ NAMES = ["control", "units", "tolerance", "compact", "stranded", "free", "margin
 
 
 def game_of(d):
+    mapline = ""
     if "agents" in d:
+        me = next((a["index"] for a in d["agents"] if a.get("me") or a.get("agent_id") == -1), None)
+        mapline = next((l for f in d.get("frames", []) if str(f.get("agent")) == str(me)
+                        for l in f.get("stderr", "").splitlines() if l.startswith("MAP ")), "")
         try:
             d = battles.normalize(d)
         except StopIteration:
             return None
     fr = d.get("frames", [])
-    err = next((f.get("stderr", "") for f in fr if f.get("agent") == 0 and "G " in f.get("stderr", "")), "")
-    g = [l for l in err.splitlines() if l.startswith("G ")]
-    p = [l for l in err.splitlines() if l.startswith("P ")]
-    if not g or not p or not d.get("scores"):
+    if not d.get("scores"):
         return None
-    parts = g[0].split()
-    n = int(parts[1])
-    edges = [tuple(map(int, e.split("-"))) for e in parts[2:]]
-    s0, s1 = map(int, p[0].split()[1:3])
+    if mapline:   # alioukun / simply_ablaye bots: "MAP n e a b a b ... sa sb"
+        t = list(map(int, mapline.split()[1:]))
+        n, e = t[0], t[1]
+        edges = [(t[2 + 2 * k], t[3 + 2 * k]) for k in range(e)]
+        s0, s1 = t[2 + 2 * e], t[3 + 2 * e]
+    else:
+        err = next((f.get("stderr", "") for f in fr if f.get("agent") == 0 and "G " in f.get("stderr", "")), "")
+        g = [l for l in err.splitlines() if l.startswith("G ")]
+        p = [l for l in err.splitlines() if l.startswith("P ")]
+        if not g or not p:
+            return None
+        parts = g[0].split()
+        n = int(parts[1])
+        edges = [tuple(map(int, e.split("-"))) for e in parts[2:]]
+        s0, s1 = map(int, p[0].split()[1:3])
     outs = [f["stdout"] for f in fr if "stdout" in f]
     sc = d["scores"]
     return n, edges, s0, s1, outs, sc[0] - sc[1]
