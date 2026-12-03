@@ -12,7 +12,7 @@ Ancien bot officiel (2026-12-03 09:55) : [alioukun v10](alioukun/bots/bot_v10.cp
 **une nouvelle version doit battre v4.1 dans l'arène ET au moins autant contre le top.**
 Avant : Sembene v9 (41892358) 36,61 points, 20e. En test : Sembene v12 = v4.1 + ajouts de v9 (mur, 25 ms, carte sur stderr).
 
-**Prochaine soumission (Sembene, dès la fin du classement de Bakugo2256 v4.3) : [Sembene v14b](Sembene/bots/Player_v14b.cpp)**
+**Soumission en cours (2026-12-03 11:13 UTC, 41894916) : [Sembene v14b](Sembene/bots/Player_v14b.cpp)** (Bakugo2256 v4.3 a fini à 35,61, 32e)
 = v4.3 + renumérotation interne des planètes (le bot départage les égalités par numéro ; +0,27 / partie en arène sur
 v4.1). Ne soumettez rien d'autre avant la fin de son classement.
 
