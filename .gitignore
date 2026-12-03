@@ -21,3 +21,5 @@ runs/
 *.iml
 .DS_Store
 Thumbs.db
+# full game logs of the benchmarks (large, regenerated)
+jeux/*/*/logs/
