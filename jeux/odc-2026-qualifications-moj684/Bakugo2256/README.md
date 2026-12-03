@@ -2,7 +2,7 @@
 
 ## En bref
 
-- **Meilleure soumission :** v3, 33,21 points, 100 %, 50e / 414, le 2026-12-03 : [bots/bot_v3.cpp](bots/bot_v3.cpp)
+- **Meilleure soumission :** v4.1, 38,50 points, 100 %, 9e / 495, le 2026-12-03 : [bots/bot_v4_1.cpp](bots/bot_v4_1.cpp) (alioukun v10 + planète verrouillée + pragma O3 de Sembene)
 - **Leçon clé :** sur CodinGame on ne fait que ~600 simulations par tour (20 000 en local) : mesurer `sims=` dans stderr et tester en local avec `-DSIMCAP=600`, sinon l'arène locale ment.
 - **Langage :** C++
 - **Compte CodinGame partagé avec simply_ablaye** : chaque soumission remplace celle de l'autre, prévenir avant.
