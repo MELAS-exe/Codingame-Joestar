@@ -348,3 +348,26 @@ On turns 23–25 we stacked at home instead; #1 spread from 11 once more on turn
 
 Neither saved gateway 16 in game 934441945 (still −24 / −26), and both lost much more on the 84-planet game (−50).
 Kept: v19. Player_v20.cpp is the v20b version.
+
+## v21: feeder rule on locked gateways
+
+v21 = v19 + `feederRule` (applied after the search, changes only the spread): for the biggest gateway locked at a tie
+(nobody can place on it any more), bring our feeder (the neighbour we own) to 5 by a spread from the planet behind it,
+and never spread out of a gateway we have lost. Switches: FEED (bits: 1 fire, 2 feed by placements, 4 feed by spread,
+8 no spread out of a lost gateway; default 12), GMIN (smallest gateway, default 3).
+
+Local arena against v19 (75 maps x 2 seats):
+
+| FEED | Result |
+|---|---|
+| 15 (all) | −6.18 |
+| 1 (fire into the gateway when level or behind with a ready feeder) | −6.47 |
+| 2 (feed by placements) | +0.19 |
+| 4 (feed by spread) | +4.02 |
+| 8 (no spread out of a lost gateway) | +0.04 |
+| **12 (4 + 8, kept)** | **+4.05** |
+
+Firing spends the feeder the turn after each tie and leaves it below 5, which is what #1 waits for.
+
+#1 (Insomniacc) resubmitted around 12:30: their new agent is 6960989 and the old games can no longer be replayed.
+The 10 reference maps are replayed by seed (`seeds.txt`, `cg.py --options seed=N`) against the new agent.
