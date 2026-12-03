@@ -189,3 +189,34 @@ on joue la meilleure réponse à sa stratégie d'équilibre. Fichier `bots/bot_v
 | variante 50 % Nash / 50 % note de recherche, 10 ms | 26 V / 17 D / 9 N, +1,42 |
 | contre le top 10, 12 mêmes parties rejouées | **4 V / 5 D, +5** (v4.1 sur les mêmes : 2 V / 7 D, -83) |
 | temps sur CodinGame (4 parties contre le n° 1, 134 tours) | 34 ms au maximum |
+
+## v14 = v13 + accélération de Bakugo (fastpatch) + Nash dans la recherche + tableau 20 x 16 (12:00-12:10)
+
+Nash dans la recherche : on calcule l'équilibre sur (coups de la 1re recherche) x (ses coups), et la 2e recherche note
+nos coups contre ses 6 coups les plus joués à l'équilibre, pondérés par leur probabilité (au lieu de 0,38 / 0,24 /
+0,10 ...). Ces deux ajouts seulement sur les cartes de 70 planètes au plus (v13 au-delà).
+
+| Arène contre v13 (temps réel) | V-D (N) | % décidées | ≤ 70 | > 70 |
+|---|---|---|---|---|
+| v13 + accélération seule | 15-16 (21) | 48 % | | |
+| Nash sur 2 tours | 18-23 (11) | 44 % | | 1-5 |
+| Nash dans la recherche (toutes cartes) | 16-13 (23) | 55 % | 15-8 | 1-5 |
+| tableau 20 x 16 (toutes cartes) | 18-12 (22) | 60 % | 16-8 | 2-4 |
+| **v14 : les deux, cartes ≤ 70** | **24-12 (16)** | **67 %** | 22-8 | 2-4 |
+
+Contre le top 10 : 20 parties de v13 (2 V / 14 D, -5,0 par partie), rejouées avec v14 (18 rejouables) :
+**6 V / 8 D, -11 au total (-0,6 par partie)**. Temps sur CodinGame : 24 ms au maximum.
+
+## Arbitrage des candidats de l'équipe, arène simply_ablaye (26 cartes dont 3 > 70, 2 places, temps réel), 12:35-12:50
+
+| Match | V-D (N) | % décidées | ≤ 70 | > 70 | Écart moyen |
+|---|---|---|---|---|---|
+| **alioukun v17** contre Sembene v19 | **30-11 (11)** | **73 %** | 27-9 | 3-2 | **+6,65** |
+| Sembene v21 contre v19 | 29-16 (7) | 64 % | 28-11 | **1-5** | +4,52 |
+| Bakugo v6 contre v19 | 16-21 (15) | 43 % | 13-18 | 3-3 | -0,48 |
+| **alioukun v17** contre Sembene v21 | **26-20 (6)** | 57 % | 23-17 | 3-3 | +2,94 |
+| alioukun v17 contre Bakugo v6 | 24-21 (7) | 53 % | 21-18 | 3-3 | +4,52 |
+| Sembene v21 contre Bakugo v6 | 24-14 (14) | 63 % | 18-14 | 6-0 | +5,04 |
+
+Classement : alioukun v17 > Sembene v21 > Bakugo v6 ≈ v19. alioukun v17 est la soumission active (41897793, 12:25).
+Rejetés sur v19 (simply_ablaye) : fin de partie « planètes seulement » sur les 8 / 12 derniers tours (16-27, 20-27).
