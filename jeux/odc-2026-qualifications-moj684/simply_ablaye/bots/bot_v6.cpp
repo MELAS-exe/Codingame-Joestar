@@ -1,4 +1,5 @@
-// ODC 2026 v6 : v5 + l'évaluation regarde ROLL tours d'attrition sans placement après le coup (les planètes
+// ODC 2026 v6 (soumise avec 25 ms : un pic à 63 ms vu sur CodinGame avec 30 ms).
+// v6 : v5 + l'évaluation regarde ROLL tours d'attrition sans placement après le coup (les planètes
 // exposées à plus de voisines adverses se vident : les meilleurs nous battent par cette usure en milieu de partie).
 // v5 : v4 avec plus de marge de temps (30 ms) et contrôle du temps dans la boucle des propagations.
 // v4 : fusion de simply_ablaye v3 (C++, rapide) et Sembene v4 (Java) :
@@ -20,7 +21,7 @@ int n, turn = 0;
 vector<vector<int>> adj;
 double TERR = envd("TERR", 2.0), MARG = envd("MARG", 0.6), REACH = envd("REACH", 1.0), HUB = envd("HUB", 0.1);
 int KMAX = (int)envd("KMAX", 9); int ROLL = (int)envd("ROLL", 3); double RW = envd("RW", 1.0);
-double BUD = envd("BUD", 30), OBUD = envd("OBUD", 10);
+double BUD = envd("BUD", 25), OBUD = envd("OBUD", 8);
 
 struct S { int u[2][90], tol[2][90];
     int owner(int i) const { return u[0][i] > u[1][i] ? 1 : u[1][i] > u[0][i] ? -1 : 0; }
@@ -196,7 +197,7 @@ int main() {
         S s; int c;
         for (int i = 0; i < n; i++) if (!(cin >> s.u[0][i] >> s.tol[0][i] >> s.u[1][i] >> s.tol[1][i] >> c)) return 0;
         T0 = Clock::now(); turn++;
-        { cerr << "S"; for (int i = 0; i < n; i++) cerr << " " << s.u[0][i] << " " << s.tol[0][i] << " " << s.u[1][i] << " " << s.tol[1][i] << " 0"; cerr << endl; }
+        { if (0) for (int i = 0; i < n; i++) cerr << " " << s.u[0][i] << " " << s.tol[0][i] << " " << s.u[1][i] << " " << s.tol[1][i] << " 0"; cerr << endl; }
         A a;
         try { a = decide(s); } catch (...) { a = greedy(s, 0); }
         string out; for (int k = 0; k < 5; k++) out += to_string(max(0, a.a[k])) + "\n";
