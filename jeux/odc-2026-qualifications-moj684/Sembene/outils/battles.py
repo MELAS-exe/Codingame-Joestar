@@ -51,7 +51,7 @@ def normalize(d, me=None):
         if "agent" not in fr:
             continue
         a = int(fr["agent"])
-        if a == me and not err and "G " in fr.get("stderr", ""):
+        if a == me and not err and ("G " in fr.get("stderr", "") or "MAP " in fr.get("stderr", "")):
             err = fr["stderr"]
         if "stdout" in fr:
             per[a].append(fr["stdout"])
@@ -59,7 +59,7 @@ def normalize(d, me=None):
     for k in range(min(len(per[me]), len(per[1 - me]))):
         f0 = {"agent": 0, "stdout": per[me][k]}
         if k == 0:
-            f0["stderr"] = "\n".join(l for l in err.splitlines() if l.startswith(("G ", "P ", "POCKETS")))
+            f0["stderr"] = "\n".join(l for l in err.splitlines() if l.startswith(("G ", "P ", "POCKETS", "MAP ")))
         frames.append(f0)
         frames.append({"agent": 1, "stdout": per[1 - me][k]})
     sc = d.get("scores") or [0, 0]

@@ -36,6 +36,9 @@ def game_of(d):
         except StopIteration:
             return None
     fr = d.get("frames", [])
+    if not mapline:   # normalized logs keep the MAP line in our first stderr
+        mapline = next((l for f in fr if f.get("agent") == 0 for l in f.get("stderr", "").splitlines()
+                        if l.startswith("MAP ")), "")
     if not d.get("scores"):
         return None
     if mapline:   # alioukun / simply_ablaye bots: "MAP n e a b a b ... sa sb"
