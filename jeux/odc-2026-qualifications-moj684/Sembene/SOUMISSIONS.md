@@ -11,3 +11,4 @@ soumissions de l'IDE) : l'API peut afficher l'ancien meilleur score longtemps ap
 | 2026-12-03 11:22 | Bakugo2256 v4.1 resoumis (41895260) | 34,78 | 100 % | 38e | aucun (même code qu'à 10:25 : 38,50) | bruit du classement + niveau qui monte |
 | 2026-12-03 12:02 | v19 (41896867) | 36,85 | 100 % | 15e | v17 (v4.1 + verrou exact + voisinage v16 + contrôle des portes) + équilibre de Nash de simply_ablaye v13 | contre le n° 1, 10 mêmes parties : -73 (v17 -104, v16 -171) |
 | 2026-12-03 13:03 | v22 (41899225) | | | | v19 + territoire (Voronoi sans traverser l'adversaire, VW 2) | 10 graines : Insomniacc -47 (v19 -103), yenesaay -27 (v19 -10) ; arène contre v19 +0,23 / partie |
+| 2026-12-03 14:15 | v29 (41901839) | | | | simply_ablaye v20 + ouverture du pont (5 sur notre voisine du pont au tour 1, 5 sur le pont + propagation au tour 2) | arène contre v20 +2,78 / partie (62 V / 36 D) ; graine 55 contre nb777 0 (v20 -15) |
