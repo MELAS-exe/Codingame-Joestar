@@ -175,3 +175,17 @@ terminé). Pas de test contre le top : inutile sans gain dans l'arène.
 
 Conclusion : le n° 1 ne joue pas la même évaluation mieux réglée ; il faudrait une autre approche.
 v4.1 resoumise à 11:35 (soumission 41895682) après la soumission 41895260 finie à 34,78 (39e).
+
+## v13 = v4.1 + équilibre de Nash (SM-MCTS sur 1 tour, regret matching), 11:20-11:40
+
+À la fin de `decide` : matrice de nos ≤ 16 meilleurs coups x ses ≤ 12 coups (ses 2 recherches, glouton, empiler+propager,
+attaques de planètes disputées), chaque case simulée et notée ; équilibre par regret matching (3 000 itérations) ;
+on joue la meilleure réponse à sa stratégie d'équilibre. Fichier `bots/bot_v13_nash.cpp` (NASH=1).
+
+| Test | Résultat |
+|---|---|
+| arène contre v4.1, 10 ms | 25 V / 21 D / 6 N, +3,35 (grandes cartes 5-1) |
+| arène contre v4.1, 28 ms (temps réel) | **28 V / 16 D / 8 N = 64 % des parties décidées, +2,79** (grandes cartes 5-1, +6,7) |
+| variante 50 % Nash / 50 % note de recherche, 10 ms | 26 V / 17 D / 9 N, +1,42 |
+| contre le top 10, 12 mêmes parties rejouées | **4 V / 5 D, +5** (v4.1 sur les mêmes : 2 V / 7 D, -83) |
+| temps sur CodinGame (4 parties contre le n° 1, 134 tours) | 34 ms au maximum |
