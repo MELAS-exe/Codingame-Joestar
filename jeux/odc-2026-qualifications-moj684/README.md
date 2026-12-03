@@ -23,6 +23,21 @@
 | 2026-12-03 | simply_ablaye | En cas d'égalité d'unités sur une planète, **personne** ne la contrôle (elle ne reste pas à l'ancien propriétaire). | `simply_ablaye/outils/check.py` rejoue 50 tours de 2 vraies parties : 0 écart avec cette règle, 3 écarts sinon. |
 | 2026-12-03 | simply_ablaye | Ordre exact : placements des deux joueurs, contrôle, propagations, contrôle, attrition (calculée sur le contrôle après propagation, appliquée en même temps partout). | même script, 0 écart. |
 | 2026-12-03 | simply_ablaye | Les cartes ont des **ponts** : planètes qui ouvrent une grande zone vide. Les meilleurs (Apollo, CHEM) prennent le pont d'abord ; un glouton qui ne regarde que les captures immédiates reste enfermé (5 planètes contre 21). | parties 933958111, 933959185 |
+| 2026-12-03 | Sembene | Bonne ouverture : les 5 unités sur la planète de départ puis propagation depuis elle : on prend toutes ses voisines, on garde 5 unités sur la base, un seul point de tolérance utilisé. | Joué au tour 1 par les meilleurs ; v2-v3 de Sembene le font aussi |
+| 2026-12-03 | Sembene | Mettre tout sur une planète disputée où l'adversaire peut encore poser = course aux armements : les deux brûlent leur tolérance pendant que l'autre prend les planètes libres. | Partie reconstruite (`Sembene/outils/replay_log.py`) : 9 planètes contre 16 au tour 5 |
+| 2026-12-03 | Sembene | Prédire le coup adverse avec notre propre recherche vue de son côté (état miroir) et l'ajouter aux hypothèses rapporte beaucoup. Juger un coup sur son pire cas plutôt que la moyenne rapporte moins. | Sembene v3 contre v2 sur 14 mêmes parties en ligne (`--replay`) : +113 contre -4 (9 victoires contre 6) ; variante « pire cas » : +58 |
+| 2026-12-03 | Sembene | Les planètes de départ ne sont pas toujours 0 et 1. | logs des parties de test |
+
+## Outils (Sembene)
+
+- `Sembene/outils/local_ref.py A.java B.java` : arbitre local (règles vérifiées) qui fait jouer deux bots Java sur
+  les cartes des logs, aux deux places, en parallèle : 28 parties en ~10 s.
+- `Sembene/outils/replay_log.py log.json` : reconstruit une vraie partie tour par tour (planètes, unités, tolérance).
+- `Sembene/bench.py` : rejoue 14 parties fixes contre le haut du classement (`--replay`) ; à refaire quand les
+  adversaires resoumettent (leurs anciens agents ne sont plus jouables).
+- **Stratégie d'équipe (décidée le 2026-12-03) :** pendant la journée, on soumet une version moins forte pour que
+  les autres équipes ne testent pas contre notre meilleur bot ; le vrai bot est soumis vers 13:30 UTC au plus tard
+  (le classement d'une soumission prend du temps et seule la dernière compte).
 
 ## Idées à essayer
 
