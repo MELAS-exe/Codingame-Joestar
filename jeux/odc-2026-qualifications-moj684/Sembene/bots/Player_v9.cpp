@@ -987,6 +987,10 @@ int main() {
             int a = -1, b = -1;
             for (int i = 0; i < N; i++) { if (s.u[0][i] > 0) a = i; if (s.u[1][i] > 0) b = i; }
             if (a >= 0 && b >= 0) initZones(a, b);
+            // v9: the map and the starts on stderr, so ranking games can be rebuilt (Sembene/outils/study.py)
+            cerr << "G " << N;
+            for (int i = 0; i < N; i++) for (int k = 0; k < degP[i]; k++) if (adj[i][k] > i) cerr << " " << i << "-" << adj[i][k];
+            cerr << "\nP " << a << " " << b << endl;
         }
         double budget = ((TURN == 1) ? 420.0 : 25.0) * TS;
         Mv act = decide(s, t0, budget);

@@ -1,0 +1,20 @@
+6951910 score 11.0, 84 tours, partie 934198196, ranks scores Jo_Dio 11, We are soo back 31 ; place 2/2
+6951910 score 25.0, 84 tours, partie 934198563, ranks scores Jo_Dio 25, We are soo back 17 ; place 1/2
+6954269 score 15.0, 50 tours, partie 934199149, ranks scores Jo_Dio 15, Outliers 9 ; place 1/2
+6954269 score 12.0, 46 tours, partie 934199459, ranks scores Jo_Dio 12, Outliers 11 ; place 1/2
+6954936 score 47.0, 162 tours, partie 934199804, ranks scores Jo_Dio 47, thing 34 ; place 1/2
+6954936 score 25.0, 98 tours, partie 934200396, ranks scores Jo_Dio 25, thing 24 ; place 1/2
+6954859 score 25.0, 72 tours, partie 934201504, ranks scores Jo_Dio 25, N/A 11 ; place 1/2
+6954859 score 12.0, 50 tours, partie 934202059, ranks scores Jo_Dio 12, N/A 13 ; place 2/2
+6954278 score 19.0, 76 tours, partie 934202487, ranks scores Jo_Dio 19, cyberbullies 18 ; place 1/2
+6954278 score 51.0, 168 tours, partie 934202784, ranks scores Jo_Dio 51, cyberbullies 31 ; place 1/2
+6954801 score 16.0, 72 tours, partie 934203191, ranks scores Jo_Dio 16, AgentZ 20 ; place 2/2
+6954801 score 14.0, 92 tours, partie 934203446, ranks scores Jo_Dio 14, AgentZ 32 ; place 2/2
+6952936 score 29.0, 76 tours, partie 934203665, ranks scores Jo_Dio 29, Leaders Team 1 9 ; place 1/2
+6952936 score 17.0, 54 tours, partie 934204123, ranks scores Jo_Dio 17, Leaders Team 1 9 ; place 1/2
+6954341 score 4.0, 46 tours, partie 934204426, ranks scores Jo_Dio 4, Xaragne 19 ; place 2/2
+6954341 score 14.0, 98 tours, partie 934204770, ranks scores Jo_Dio 14, Xaragne 35 ; place 2/2
+6953106 score 8.0, 50 tours, partie 934205155, ranks scores Jo_Dio 8, NIFLHEIM 16 ; place 2/2
+6953106 score 20.0, 56 tours, partie 934205437, ranks scores Jo_Dio 20, NIFLHEIM 8 ; place 1/2
+6953502 score 19.0, 76 tours, partie 934205783, ranks scores Jo_Dio 19, ENSAE's Musketeer 18 ; place 1/2
+6953502 score 30.0, 90 tours, partie 934206088, ranks scores Jo_Dio 30, ENSAE's Musketeer 15 ; place 1/2

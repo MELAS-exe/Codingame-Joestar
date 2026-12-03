@@ -5,7 +5,9 @@
 - **Dernière soumission :** **v7** (soumission 41889202, 2026-12-03 9h14 UTC) :
   [bots/Player_v7.java](bots/Player_v7.java). 30,68 points, rang 72 / 378 à 94 % du classement, puis remplacée
   par une soumission C++ d'un coéquipier à 9h25 (même compte).
-- **Langage :** Java
+- **Candidat (non soumis) :** **v9** = alioukun v10 + `#pragma GCC optimize("O3,unroll-loops")` + 25 ms par tour +
+  tolérance sur le mur : [bots/Player_v9.cpp](bots/Player_v9.cpp). Mesures dans « v8-v9 » plus bas.
+- **Langage :** Java (v1-v7), C++ (v8-v9)
 - **Idée principale :** simuler exactement un tour (règles vérifiées sur de vraies parties) et chercher le meilleur
   coup (5 placements + propagation) contre le coup adverse prédit par la même recherche vue de son côté.
 
@@ -153,6 +155,11 @@ pragma, 37,6 ms avec.
 | v10 : forfaits par timeout en classement (soumission 41890452) | **2 sur 69 parties** (tours 24 et 13) |
 | v9 = v10 + pragma + 25 ms + tolérance sur le mur (WT=3), contre v10, budget réel | **+2,81** (69 V, 41 D, 40 N) ; sans le terme du mur -0,81 |
 | contre Bakugo2256 v3 (600 simulations) | v10 +8,96, v9 +8,15 : pas de différence mesurable |
+| **en ligne contre le top 10** (2 parties chacun, v9 joue, v10 rejoue les mêmes parties, mêmes places : `bench_v9_top10.txt`, `bench_v10_top10.txt`) | **v9 +33 (13 V / 20), v10 -86 (10 V / 20)** : +5,95 par partie pour v9 (écart type 15, t ≈ 1,8) ; v9 meilleur contre 7 adversaires sur 10, pire contre AgentZ (-6) et NIFLHEIM (-25), égal contre Xaragne |
+
+v9 remplit donc la règle de CLASSEMENT.md (bat v10 dans l'arène et au moins autant contre le top). Elle écrit aussi la
+carte au tour 1 sur stderr (`G n a-b ...`, `P nous eux`), comme nos bots Java, pour que `outils/battles.py` et
+`outils/study.py` puissent relire ses parties de classement (celles de v10 sont illisibles : pas de carte).
 
 ## Outils
 
