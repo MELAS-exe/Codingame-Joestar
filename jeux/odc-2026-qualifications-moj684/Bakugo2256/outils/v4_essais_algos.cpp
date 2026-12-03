@@ -33,6 +33,24 @@ static double gravK[MX];
 #ifndef RING2
 #define RING2 0.03
 #endif
+#ifndef FASTEVAL
+#define FASTEVAL 0
+#endif
+#ifndef TSC
+#define TSC 1.0
+#endif
+#ifndef MMX
+#define MMX 0
+#endif
+#ifndef MMK
+#define MMK 8
+#endif
+#ifndef MMKO
+#define MMKO 6
+#endif
+#ifndef RM
+#define RM 0
+#endif
 #ifndef RACE
 #define RACE 0
 #endif
@@ -196,7 +214,279 @@ static void computeGates(int sa, int sb) {
     for (int p = 0; p < N; p++) if (gateSz[p] > best) { best = gateSz[p]; chokeP = p; }
 }
 
-static double evalState(const St& s, int pl, int turnsLeft) {
+static long long gEvalCnt = 0;
+
+// BFS from planets owned by `side`, stopping early: distances are only read for neutral planets and only up to maxD
+static void bfsOwnedFast(const int8_t* own, int side, int* d, int nNeu, int maxD) {
+    int q[MX], h = 0, t = 0;
+    for (int i = 0; i < N; i++) {
+        if (own[i] == side) { d[i] = 0; q[t++] = i; }
+        else d[i] = 999;
+    }
+    while (h < t && nNeu > 0) {
+        int x = q[h++];
+        int nd = d[x] + 1, dg = degP[x];
+        if (nd > maxD) break;
+        for (int k = 0; k < dg; k++) {
+            int y = adj[x][k];
+            if (d[y] > nd) { d[y] = nd; q[t++] = y; if (own[y] == -1) nNeu--; }
+        }
+    }
+}
+static double evalStateImpl(const St& s, int pl, int turnsLeft);
+static double evalState(const St& s, int pl, int turnsLeft);
+static double evalStateImpl(const St& s, int pl, int turnsLeft) {
+    gEvalCnt++;
+    int op = 1 - pl;
+    int8_t ownNow[MX];
+    int mcNow = 0, ocNow = 0;
+    int totNowM = 0, totNowO = 0;
+    int totTolM = 0, totTolO = 0;
+    for (int i = 0; i < N; i++) {
+        int um = s.u[pl][i], uo = s.u[op][i];
+        totNowM += um; totNowO += uo;
+        totTolM += s.tol[pl][i]; totTolO += s.tol[op][i];
+        if (um > uo) { ownNow[i] = (int8_t)pl; mcNow++; }
+        else if (uo > um) { ownNow[i] = (int8_t)op; ocNow++; }
+        else ownNow[i] = -1;
+    }
+    if (totNowM == 0 && totNowO > 0) return -1e7;
+    if (totNowO == 0 && totNowM > 0) return 1e7;
+    if (mcNow == N) return 1e7;
+    if (ocNow == N) return -1e7;
+    if (turnsLeft <= ENDK) return (mcNow - ocNow) * 1000.0 + (totNowM - totNowO) * 0.01;
+
+    // Simulate up to 3 turns of pure erosion cascade (reveals overextended spikes & stranded attack remnants!)
+    int16_t eu[2][MX];
+    memcpy(eu, s.u, sizeof(eu));
+    int nErode = min(3, turnsLeft);
+    int8_t cnt0[MX], cnt1[MX]; bool haveCnt = nErode > 0;
+    if (FASTEVAL >= 2) {
+        // incremental: owner counts per planet maintained, only neighbours of changed planets are updated
+        int8_t eo[MX], c0[MX], c1[MX];
+        for (int i = 0; i < N; i++) eo[i] = eu[0][i] > eu[1][i] ? 0 : (eu[1][i] > eu[0][i] ? 1 : -1);
+        for (int i = 0; i < N; i++) {
+            int a0 = 0, a1 = 0, dg = degP[i];
+            for (int k = 0; k < dg; k++) { int w = eo[adj[i][k]]; if (w == 0) a0++; else if (w == 1) a1++; }
+            c0[i] = (int8_t)a0; c1[i] = (int8_t)a1;
+        }
+        memcpy(cnt0, c0, N); memcpy(cnt1, c1, N);
+        for (int stepE = 0; stepE < nErode; stepE++) {
+            int chg[MX], nch = 0;
+            for (int i = 0; i < N; i++) {
+                bool d0 = c1[i] > c0[i] && eu[0][i] > 0, d1 = c0[i] > c1[i] && eu[1][i] > 0;
+                if (d0 | d1) { chg[nch++] = i; if (d0) eu[0][i]--; if (d1) eu[1][i]--; }
+            }
+            if (!nch) break;
+            int8_t old[MX]; for (int t = 0; t < nch; t++) old[t] = eo[chg[t]];
+            for (int t = 0; t < nch; t++) { int i = chg[t]; eo[i] = eu[0][i] > eu[1][i] ? 0 : (eu[1][i] > eu[0][i] ? 1 : -1); }
+            for (int t = 0; t < nch; t++) {
+                int i = chg[t], o = old[t], nw = eo[i];
+                if (o == nw) continue;
+                int dg = degP[i];
+                for (int k = 0; k < dg; k++) {
+                    int y = adj[i][k];
+                    if (o == 0) c0[y]--; else if (o == 1) c1[y]--;
+                    if (nw == 0) c0[y]++; else if (nw == 1) c1[y]++;
+                }
+            }
+        }
+    } else
+    for (int stepE = 0; stepE < nErode; stepE++) {
+        int8_t eo[MX];
+        for (int i = 0; i < N; i++) {
+            eo[i] = eu[0][i] > eu[1][i] ? 0 : (eu[1][i] > eu[0][i] ? 1 : -1);
+        }
+        int8_t l0[MX] = {0}, l1[MX] = {0};
+        for (int i = 0; i < N; i++) {
+            int c0 = 0, c1 = 0, dg = degP[i];
+            for (int k = 0; k < dg; k++) {
+                int w = eo[adj[i][k]];
+                if (w == 0) c0++;
+                else if (w == 1) c1++;
+            }
+            if (stepE == 0) { cnt0[i] = (int8_t)c0; cnt1[i] = (int8_t)c1; }
+            if (c1 > c0 && eu[0][i] > 0) l0[i] = 1;
+            if (c0 > c1 && eu[1][i] > 0) l1[i] = 1;
+        }
+        bool any = false;
+        for (int i = 0; i < N; i++) {
+            eu[0][i] -= l0[i];
+            eu[1][i] -= l1[i];
+            any |= (l0[i] | l1[i]) != 0;
+        }
+        if (FASTEVAL && !any) break;   // nothing eroded: the next steps would be identical
+    }
+
+    int8_t ownPost[MX];
+    int mcPost = 0, ocPost = 0;
+    int totPostM = 0, totPostO = 0;
+    for (int i = 0; i < N; i++) {
+        int um = eu[pl][i], uo = eu[op][i];
+        totPostM += um; totPostO += uo;
+        if (um > uo) { ownPost[i] = (int8_t)pl; mcPost++; }
+        else if (uo > um) { ownPost[i] = (int8_t)op; ocPost++; }
+        else ownPost[i] = -1;
+    }
+
+    double timeScale = min(1.0, turnsLeft / 10.0);
+
+    // Blend current control (35%) and post-erosion durable control (65%)!
+    double v = 3.5 * (mcNow - ocNow) + K_POST * (mcPost - ocPost);
+
+    // True unit value on SURVIVING units (~2.65 pts/unit in early/midgame = 1 planet per ~3.7 units!)
+    double unitW = 0.35 + K_UNIT * timeScale;
+    v += unitW * (totPostM - totPostO);
+    // Also mild credit for current units so immediate sacrifices aren't over-penalized if they survive
+    v += 0.25 * timeScale * (totNowM - totNowO);
+
+    // Global tolerance conservation (rewards concentrated 5-stacks over wasteful 1-1-1-1-1 scatter)
+    v += (0.55 * timeScale) * (totTolM - totTolO);
+
+    int dm[MX], dop[MX];
+    // distances are only read for neutral planets: skip both BFS when there is none
+    if (FASTEVAL >= 3) {
+        int nNeu = N - mcPost - ocPost;
+        if (nNeu > 0) { bfsOwnedFast(ownPost, pl, dm, nNeu, turnsLeft); bfsOwnedFast(ownPost, op, dop, nNeu, turnsLeft); }
+    } else if (!FASTEVAL || mcPost + ocPost < N) {
+        bfsOwned(ownPost, pl, dm);
+        bfsOwned(ownPost, op, dop);
+    }
+
+    int reachM = 0, reachO = 0;
+
+    for (int i = 0; i < N; i++) {
+        int um = s.u[pl][i], uo = s.u[op][i];
+        int dg = degP[i];
+        int myAdj = 0, opAdj = 0;
+        if (FASTEVAL && haveCnt) { myAdj = pl == 0 ? cnt0[i] : cnt1[i]; opAdj = pl == 0 ? cnt1[i] : cnt0[i]; }
+        else for (int k = 0; k < dg; k++) {
+            int w = ownNow[adj[i][k]];
+            if (w == pl) myAdj++;
+            else if (w == op) opAdj++;
+        }
+
+        bool canM = (s.tol[pl][i] > 0) && (um > 0 || myAdj > 0);
+        bool canO = (s.tol[op][i] > 0) && (uo > 0 || opAdj > 0);
+        if (canM) reachM++;
+        if (canO) reachO++;
+
+        // Compactness bonus (immune to erosion) + penalty for failed attack remnants stuck on enemy planets!
+        if (ownPost[i] == pl && myAdj > opAdj) v += 0.45 * timeScale;
+        else if (ownPost[i] == op && opAdj > myAdj) v -= 0.45 * timeScale;
+
+        if (ownNow[i] == op && um > 0 && s.tol[pl][i] == 0) v -= 0.60 * um; // dead stranded units!
+        if (ownNow[i] == pl && uo > 0 && s.tol[op][i] == 0) v += 0.60 * uo;
+
+        if (ownPost[i] == -1) {
+            double gm = (dm[i] <= turnsLeft && dm[i] < MX) ? gravK[dm[i]] : 0.0;
+            double go = (dop[i] <= turnsLeft && dop[i] < MX) ? gravK[dop[i]] : 0.0;
+            v += timeScale * massP[i] * (K_GRAV * (gm - go));
+            if (dm[i] < dop[i] && dm[i] <= turnsLeft) v += timeScale * 1.05 * massP[i];
+            else if (dop[i] < dm[i] && dop[i] <= turnsLeft) v -= timeScale * 1.05 * massP[i];
+
+            if (canM) v += 0.90 * massP[i];
+            if (canO) v -= 0.90 * massP[i];
+
+            if (um > 0 && um == uo) {
+                v += 0.75 * (s.tol[pl][i] - s.tol[op][i]) * massP[i];
+            }
+        } else if (ownPost[i] == pl) {
+            int d = eu[pl][i] - eu[op][i];
+            bool front = (uo > 0) || (myAdj < dg);
+            int cap = (front && s.tol[op][i] > 0) ? 4 : 1;
+            v += 0.50 * min(d, cap);
+            if (front) v += 0.20 * timeScale * s.tol[pl][i];
+            if (turnsLeft > 3) v += 0.70 * (massP[i] - 1.0);
+        } else {
+            int d = eu[op][i] - eu[pl][i];
+            bool front = (um > 0) || (opAdj < dg);
+            int cap = (front && s.tol[pl][i] > 0) ? 4 : 1;
+            v -= 0.50 * min(d, cap);
+            if (front) v -= 0.20 * timeScale * s.tol[op][i];
+            if (turnsLeft > 3) v -= 0.70 * (massP[i] - 1.0);
+        }
+
+        if (turnsLeft >= 1) {
+            if (um >= 5) {
+                double spGain = 0.25 * (dg - 5);
+                for (int k = 0; k < dg; k++) {
+                    int j = adj[i][k];
+                    if (s.u[pl][j] == s.u[op][j]) spGain += 1.0 * massP[j];
+                    else if (s.u[op][j] - s.u[pl][j] == 1) spGain += 0.5 * massP[j];
+                }
+                if (um - 5 <= uo && um > uo) spGain -= 1.0 * massP[i];
+                if (spGain > 0) v += 0.65 * spGain;
+            }
+            if (uo >= 5) {
+                double spGain = 0.25 * (dg - 5);
+                for (int k = 0; k < dg; k++) {
+                    int j = adj[i][k];
+                    if (s.u[op][j] == s.u[pl][j]) spGain += 1.0 * massP[j];
+                    else if (s.u[pl][j] - s.u[op][j] == 1) spGain += 0.5 * massP[j];
+                }
+                if (uo - 5 <= um && uo > um) spGain -= 1.0 * massP[i];
+                if (spGain > 0) v -= 0.65 * spGain;
+            }
+        }
+    }
+    v += K_REACH * timeScale * (reachM - reachO);
+    // Bakugo2256 (idea: Neumann, Amadeus challenge 5th): on choke maps, units + 6 x tolerance near the articulation point
+    if (CHOKEW > 0 && chokeP >= 0 && turnsLeft >= 2) {
+        static const double wd[4] = {0.0, 1.0, 0.1, 0.01};
+        for (int i = 0; i < N; i++) {
+            int d = distG[chokeP][i];
+            if (d > 3) continue;
+            double a = s.u[pl][i] + 6.0 * s.tol[pl][i], b = s.u[op][i] + 6.0 * s.tol[op][i];
+            v += CHOKEW * wd[d] * (a - b);
+        }
+    }
+    // Bakugo2256: locked contested planets (tied, both tolerances spent) are won by whoever can spread into them
+    // later: count stock on neighbours (1 spread per 5 units) and the refill one ring further back.
+    if (RACE && turnsLeft >= 2) {
+        // Bakugo2256: bridge race potential. A contested gate goes to whoever can still pour the most units into it:
+        // units there + 5 x tolerance there + (units + 5 x tol)/5 on neighbours (1 spread = +1) + /25 one ring back.
+        for (int c = 0; c < N; c++) {
+            if (gateSz[c] <= 0) continue;
+            int um = s.u[pl][c], uo = s.u[op][c];
+            if (um == 0 && uo == 0) continue;
+            double A = um + 5.0 * s.tol[pl][c], B = uo + 5.0 * s.tol[op][c];
+            for (int k = 0; k < degP[c]; k++) {
+                int q = adj[c][k];
+                A += (s.u[pl][q] + 5.0 * s.tol[pl][q]) / 5.0; B += (s.u[op][q] + 5.0 * s.tol[op][q]) / 5.0;
+                for (int k2 = 0; k2 < degP[q]; k2++) {
+                    int r = adj[q][k2];
+                    if (r == c) continue;
+                    A += (s.u[pl][r] + 5.0 * s.tol[pl][r]) / 25.0; B += (s.u[op][r] + 5.0 * s.tol[op][r]) / 25.0;
+                }
+            }
+            v += (LOCKW * massP[c] + GATEW * gateSz[c]) * tanh((A - B) / RACES);
+        }
+    } else if (LOCKW > 0 && turnsLeft >= 2) {
+        for (int c = 0; c < N; c++) {
+            int um = s.u[pl][c], uo = s.u[op][c];
+            if (abs(um - uo) > 1 || (um == 0 && uo == 0)) continue;
+            if (s.tol[pl][c] > 0 || s.tol[op][c] > 0) continue;
+            double pm = 0, po = 0;
+            for (int k = 0; k < degP[c]; k++) {
+                int q = adj[c][k];
+                pm += s.u[pl][q]; po += s.u[op][q];
+                for (int k2 = 0; k2 < degP[q]; k2++) {
+                    int r = adj[q][k2];
+                    if (r == c) continue;
+                    pm += RING2 * s.u[pl][r]; po += RING2 * s.u[op][r];
+                }
+            }
+            double gw = LOCKW * massP[c] + GATEW * gateSz[c];
+            double d = pm - po; if (d > 5) d = 5; if (d < -5) d = -5;
+            v += gw * d / 5.0;
+        }
+    }
+    return v;
+}
+
+#ifdef EVALCHECK
+static double evalStateRefImpl(const St& s, int pl, int turnsLeft) {
     int op = 1 - pl;
     int8_t ownNow[MX];
     int mcNow = 0, ocNow = 0;
@@ -236,10 +526,13 @@ static double evalState(const St& s, int pl, int turnsLeft) {
             if (c1 > c0 && eu[0][i] > 0) l0[i] = 1;
             if (c0 > c1 && eu[1][i] > 0) l1[i] = 1;
         }
+        bool any = false;
         for (int i = 0; i < N; i++) {
             eu[0][i] -= l0[i];
             eu[1][i] -= l1[i];
+            any |= (l0[i] | l1[i]) != 0;
         }
+        if (0 && !any) break;   // nothing eroded: the next steps would be identical
     }
 
     int8_t ownPost[MX];
@@ -268,8 +561,11 @@ static double evalState(const St& s, int pl, int turnsLeft) {
     v += (0.55 * timeScale) * (totTolM - totTolO);
 
     int dm[MX], dop[MX];
-    bfsOwned(ownPost, pl, dm);
-    bfsOwned(ownPost, op, dop);
+    // distances are only read for neutral planets: skip both BFS when there is none
+    if (!0 || mcPost + ocPost < N) {
+        bfsOwned(ownPost, pl, dm);
+        bfsOwned(ownPost, op, dop);
+    }
 
     int reachM = 0, reachO = 0;
 
@@ -402,6 +698,16 @@ static double evalState(const St& s, int pl, int turnsLeft) {
     return v;
 }
 
+#endif
+static long long gMis = 0;
+static double evalState(const St& s, int pl, int turnsLeft) {
+    double a = evalStateImpl(s, pl, turnsLeft);
+#ifdef EVALCHECK
+    double b = evalStateRefImpl(s, pl, turnsLeft);
+    if (fabs(a - b) > 1e-6) { if (gMis++ < 5) cerr << "MISMATCH " << a << " " << b << endl; }
+#endif
+    return a;
+}
 static Mv greedyMove(const St& s, int pl, const bool can[2][MX]) {
     int op = 1 - pl;
     int add[MX] = {0};
@@ -907,6 +1213,42 @@ static Mv searchMove(const St& s, int pl, const Mv* guesses, const double* gw, i
     return best;
 }
 
+
+// ---- Bakugo2256: depth-1 minimax with alpha-beta (idea: Neumann / Jahz / Saelyos, Amadeus challenge) ----
+static void mmTopPlanets(const St& s, int pl, const bool can[2][MX], int turnsLeft, int K, vector<int>& out) {
+    vector<pair<double,int>> sc;
+    Mv nul; for (int k = 0; k < 5; k++) nul.a[k] = -1; nul.sp = -1;
+    for (int p = 0; p < N; p++) if (can[pl][p]) {
+        Mv m = nul; for (int k = 0; k < 5; k++) m.a[k] = (int8_t)p;
+        St s1 = s;
+        if (pl == 0) step(s1, m, nul, can); else step(s1, nul, m, can);
+        sc.push_back({evalState(s1, pl, turnsLeft), p});
+    }
+    sort(sc.rbegin(), sc.rend());
+    out.clear();
+    for (int i = 0; i < (int)sc.size() && i < K; i++) out.push_back(sc[i].second);
+}
+static void mmAdd(vector<Mv>& v, const Mv& m) { for (auto& x : v) if (sameMv(x, m)) return; v.push_back(m); }
+static void mmGen(const St& s, int pl, const bool can[2][MX], int turnsLeft, int K, vector<Mv>& out) {
+    vector<int> tp; mmTopPlanets(s, pl, can, turnsLeft, K, tp);
+    int T = tp.size(); if (T == 0) return;
+    vector<int> srcs;
+    for (int q = 0; q < N; q++) if (s.u[pl][q] >= 5) srcs.push_back(q);
+    sort(srcs.begin(), srcs.end(), [&](int a, int b) { return degP[a] > degP[b]; });
+    if (srcs.size() > 2) srcs.resize(2);
+    for (int i = 0; i < T; i++) {
+        Mv m; for (int k = 0; k < 5; k++) m.a[k] = (int8_t)tp[i]; m.sp = -1; mmAdd(out, m);
+        if (degP[tp[i]] >= 3) { m.sp = (int8_t)tp[i]; mmAdd(out, m); }
+        if (i < 3) for (int q : srcs) if (q != tp[i]) { m.sp = (int8_t)q; mmAdd(out, m); }
+    }
+    for (int i = 0; i < T && i < 4; i++) for (int j = 0; j < T && j < 6; j++) if (i != j) {
+        Mv m; for (int k = 0; k < 4; k++) m.a[k] = (int8_t)tp[i]; m.a[4] = (int8_t)tp[j]; m.sp = -1; mmAdd(out, m);
+    }
+    for (int i = 0; i < T && i < 4; i++) for (int j = i + 1; j < T && j < 4; j++) {
+        Mv m; for (int k = 0; k < 3; k++) m.a[k] = (int8_t)tp[i]; m.a[3] = m.a[4] = (int8_t)tp[j]; m.sp = -1; mmAdd(out, m);
+    }
+}
+
 static Mv decide(const St& s, Clock::time_point t0, double budgetMs) {
     auto elapsed = [&]() { return chrono::duration<double, milli>(Clock::now() - t0).count(); };
     bool can[2][MX];
@@ -959,6 +1301,7 @@ static Mv decide(const St& s, Clock::time_point t0, double budgetMs) {
     int baseSp = -1;
     for (int i = 0; i < N; i++) if (s.u[0][i] >= 5) { baseSp = i; break; }
     for (int i = 0; i < N; i++) {
+        if (elapsed() > budgetMs * 1.15) break;   // safety ported from Sembene v9 (v4.1 forfeited a ranked game by timeout)
         if (can[0][i] && (degP[i] >= 3 || btwNorm[i] >= 0.22)) {
             Mv sb;
             for (int k = 0; k < 5; k++) sb.a[k] = (int8_t)i;
@@ -973,6 +1316,33 @@ static Mv decide(const St& s, Clock::time_point t0, double budgetMs) {
         }
     }
 
+    if (MMX && turnsLeft >= 1) {
+        vector<Mv> mine, theirs;
+        for (int i = 0; i < pool.sz; i++) mmAdd(mine, pool.mv[i]);
+        mmAdd(mine, my2);
+        mmGen(s, 0, can, turnsLeft, MMK, mine);
+        mmAdd(theirs, opp2); mmAdd(theirs, opp1); mmAdd(theirs, oppG); mmAdd(theirs, oppSS);
+        if (hasBr0) mmAdd(theirs, oppBr0);
+        if (hasBr1) mmAdd(theirs, oppBr1);
+        mmGen(s, 1, can, turnsLeft, MMKO, theirs);
+        Mv best = my2; double bestV = -1e18;
+        int killer = 0;
+        for (size_t i = 0; i < mine.size(); i++) {
+            if (i > 0 && elapsed() > budgetMs) break;
+            double worst = 1e18, sum = 0; int cnt = 0;
+            for (size_t jj = 0; jj < theirs.size(); jj++) {
+                size_t j = (jj == 0) ? killer : (jj == (size_t)killer ? 0 : jj);
+                St s1 = s; step(s1, mine[i], theirs[j], can);
+                double e = evalState(s1, 0, turnsLeft);
+                sum += e; cnt++;
+                if (e < worst) { worst = e; if (MMX == 1) killer = (int)j; }
+                if (MMX == 1 && worst <= bestV) break;   // alpha-beta cut
+            }
+            double v = (MMX == 1) ? worst : 0.66 * (sum / max(1, cnt)) + 0.34 * worst;
+            if (v > bestV) { bestV = v; best = mine[i]; }
+        }
+        return best;
+    }
     if (turnsLeft >= 1 && elapsed() < budgetMs * 0.95 && pool.sz > 1) {
         Mv best2 = my2;
         double best2V = -1e18;
@@ -982,10 +1352,44 @@ static Mv decide(const St& s, Clock::time_point t0, double budgetMs) {
         opp2Ply[n2P] = opp2; opp2W[n2P++] = hasBr0 ? 0.46 : 0.60;
         opp2Ply[n2P] = opp1; opp2W[n2P++] = hasBr0 ? 0.30 : 0.40;
         if (hasBr0) { opp2Ply[n2P] = oppBr0; opp2W[n2P++] = 0.24; }
+        Mv rmCols[6]; double rmW[6]; int nRM = 0;
+        if (RM) {
+            // Bakugo2256: regret matching (Lanctot et al. 2013, Lisy et al.) on the matrix
+            // our pool x opponent candidates (one-step eval), then the 2-ply choice uses the opponent's equilibrium mix.
+            rmCols[nRM++] = opp2; rmCols[nRM++] = opp1; rmCols[nRM++] = oppG; rmCols[nRM++] = oppSS;
+            if (hasBr0) rmCols[nRM++] = oppBr0;
+            if (hasBr1) rmCols[nRM++] = oppBr1;
+            int R = pool.sz;
+            static double M[20][6];
+            for (int i = 0; i < R; i++) for (int j = 0; j < nRM; j++) {
+                St s1 = s; step(s1, pool.mv[i], rmCols[j], can);
+                M[i][j] = evalState(s1, 0, turnsLeft - 1);
+            }
+            double rr[20] = {0}, rc[6] = {0}, sc[6] = {0};
+            for (int it = 0; it < 400; it++) {
+                double pr[20], pc[6], tr = 0, tc = 0;
+                for (int i = 0; i < R; i++) { pr[i] = rr[i] > 0 ? rr[i] : 0; tr += pr[i]; }
+                for (int j = 0; j < nRM; j++) { pc[j] = rc[j] > 0 ? rc[j] : 0; tc += pc[j]; }
+                for (int i = 0; i < R; i++) pr[i] = tr > 0 ? pr[i] / tr : 1.0 / R;
+                for (int j = 0; j < nRM; j++) pc[j] = tc > 0 ? pc[j] / tc : 1.0 / nRM;
+                for (int j = 0; j < nRM; j++) sc[j] += pc[j];
+                double ur[20], uc[6], vr = 0, vc = 0;
+                for (int i = 0; i < R; i++) { ur[i] = 0; for (int j = 0; j < nRM; j++) ur[i] += pc[j] * M[i][j]; vr += pr[i] * ur[i]; }
+                for (int j = 0; j < nRM; j++) { uc[j] = 0; for (int i = 0; i < R; i++) uc[j] -= pr[i] * M[i][j]; vc += pc[j] * uc[j]; }
+                for (int i = 0; i < R; i++) rr[i] += ur[i] - vr;
+                for (int j = 0; j < nRM; j++) rc[j] += uc[j] - vc;
+            }
+            double tot = 0; for (int j = 0; j < nRM; j++) tot += sc[j];
+            for (int j = 0; j < nRM; j++) rmW[j] = sc[j] / tot;
+            // mix with the original guesses so a degenerate matrix can't hide the main prediction
+            n2P = 0;
+            for (int j = 0; j < nRM; j++) { opp2Ply[n2P % 3] = opp2Ply[n2P % 3]; }
+        }
 
         for (int i = 0; i < pool.sz; i++) {
             if (i > 0 && elapsed() > budgetMs) break;
-            double v2 = score2Ply(s, 0, pool.mv[i], opp2Ply, opp2W, n2P, can, turnsLeft);
+            double v2 = (RM && nRM > 0) ? score2Ply(s, 0, pool.mv[i], rmCols, rmW, nRM, can, turnsLeft)
+                                         : score2Ply(s, 0, pool.mv[i], opp2Ply, opp2W, n2P, can, turnsLeft);
             if (v2 > best2V) {
                 best2V = v2;
                 best2 = pool.mv[i];
@@ -1085,7 +1489,14 @@ int main() {
             for (int i = 0; i < N; i++) { if (s.u[0][i] > 0) sa = i; if (s.u[1][i] > 0) sb = i; }
             if (sa >= 0 && sb >= 0) computeGates(sa, sb);
         }
-        double budget = (TURN == 1) ? 420.0 : 28.0;
+        if (getenv("EVALS") && TURN > 1) cerr << "evals " << gEvalCnt << endl;
+        if (getenv("EVALBENCH") && TURN == 2) {
+            auto b0 = Clock::now(); double acc = 0;
+            for (int r = 0; r < 100000; r++) acc += evalStateImpl(s, r & 1, N - TURN);
+            cerr << "bench_us_per_eval " << chrono::duration<double, micro>(Clock::now() - b0).count() / 100000 << " " << acc << endl;
+        }
+        gEvalCnt = 0;
+        double budget = ((TURN == 1) ? 420.0 : 25.0) * TSC;   // 25 ms like Sembene v9
         Mv act = decide(s, t0, budget);
 
         int fallback = 0;

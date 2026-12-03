@@ -18,3 +18,4 @@ Comparaison v3 / simply_ablaye v6 (2026-12-03 09:35) : arbitre local `outils/ref
 **Bruit du classement** : v4.3 a la même logique que v4.1 (seule la sécurité de temps change) : 35,61 contre 38,50. Un même bot varie d'environ ±3 points selon le moment et les adversaires ; une différence de 1-2 points entre deux soumissions ne prouve rien.
 
 Essais 11:15-11:30 (non soumis) : minimax profondeur 1 + alpha-bêta (Neumann/Jahz, Amadeus) branché sur l'évaluation de v4.1 : pur 87-78 (-11) ; plus large (12/10 planètes) 83-83 ; mélange moyenne/pire cas -352. À égalité avec la recherche de v10, pas mieux.
+| 2026-12-03 11:45 | v4.4 | en cours | | | v4.3 + évaluation 1,7-1,85 x plus rapide à résultat identique (cascade incrémentale, BFS arrêtés tôt) | 0 écart sur 24 parties (EVALCHECK) ; à mi-temps (vitesse CG) +477 (93-68) contre l'original ; 3 parties test en ligne sans timeout |
