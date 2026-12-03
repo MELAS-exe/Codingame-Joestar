@@ -62,3 +62,39 @@ voisines adverses). Les meilleurs gardent des planètes à 4 unités, en bloc co
 | v6 contre Bakugo v2 | 28 | 15 | 3 | +4,1 |
 | v8 UNITW=3 contre v6 | 28 | 11 | 7 | +6,4 |
 | v9 (rollouts gloutons sur 8 tours) contre v6 | 14 | 28 | 4 | -4,8 (abandonné) |
+
+## Alioukun v10 contre le haut du classement (16 parties de test, 09:45)
+
+| Adversaire | Rang | Résultats de v10 |
+|---|---|---|
+| Zigfreak2022 (SN) | 2e | 24-10 V, 6-6, 6-6, 18-18 (égalités classées pour nous) |
+| Mouhasup (SN) | 6e | 38-2, 21-14, 20-18, 36-0 : 4 V |
+| Pikathu (SN) | 11e | 22-9 V, 18-18, 14-16 D, 32-52 D |
+| Insomniacc (n° 1) | 1er | 4-17, 7-21, 5-21, 12-24 : 4 D |
+
+Où l'écart se crée (`outils/gap.py`, unités et planètes lues dans l'entrée de chaque tour) :
+
+| Partie | Écart créé au tour | Planètes à ce moment | Unités | Propagations nous/lui | Tours « 5 sur 1 » nous/lui |
+|---|---|---|---|---|---|
+| n° 1, P=22 | 8 | 5-6 → 5-16 au tour 12 | 39-35 → 55-53 (égales) | 3/7 | 18/16 |
+| n° 1, P=26 | 3 | 4-6 → 5-21 au tour 10 | 14-12 → 40-47 | 4/4 | 26/20 |
+| n° 1, P=29 | 25 | 7-7 jusqu'au tour 20 | 87-85 → 96-109 | 17/19 | 29/24 |
+| n° 1, P=36 | 14 | 17-18 | 47-60 → 70-113 au tour 30 | 23/23 | 16/20 |
+| Pikathu, P=84 | 22 | on menait 23-13 au tour 10 | 74-61 au tour 20 → 73-98 au tour 30 | 40/40 | 71/52 |
+
+Constats :
+- **Ouverture sur le pont** (P=22, P=26) : les deux joueurs mettent 5 unités sur la même planète-pont pendant les tours
+  2 à 6 (tolérance épuisée des deux côtés). Ensuite le n° 1 gagne le pont avec une **propagation depuis une voisine**
+  (elle ne coûte pas de tolérance) et prend toute la zone : 5-16, 5-21. Les unités restent égales : on perd la carte,
+  pas l'économie.
+- **Grandes cartes** (P=36, P=84) : à égalité ou devant au tour 10-20, puis on perd ~1 unité par tour de plus que lui
+  (usure) : 74 → 70 unités entre les tours 20 et 25 en en posant 25.
+- On joue « 5 sur 1 » plus souvent que lui (71 contre 52 tours sur P=84) : empiler davantage n'est pas la solution.
+
+## Essais sur v10 (copie `bots/bot_v11_essai.cpp`, arène 46 parties contre v10)
+
+| Essai | V | D | N | Écart | Décision |
+|---|---|---|---|---|---|
+| « 5 sur une planète à 5+ voisines + propagation depuis elle » | déjà dans v10 (`searchMove` et le réservoir de `decide`, pour 3+ voisines) | | | | rien à ajouter |
+| fin de partie : planètes seulement dans les 2 derniers tours (ENDT=2) | 12 | 15 | 19 | -0,1 | rejeté |
+| idem dans les 3 derniers tours (ENDT=3) | 11 | 16 | 19 | -1,8 | rejeté |
