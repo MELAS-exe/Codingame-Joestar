@@ -28,6 +28,7 @@
 | 2026-12-03 | Sembene | Prédire le coup adverse avec notre propre recherche vue de son côté (état miroir) et l'ajouter aux hypothèses rapporte beaucoup. Juger un coup sur son pire cas plutôt que la moyenne rapporte moins. | Sembene v3 contre v2 sur 14 mêmes parties en ligne (`--replay`) : +113 contre -4 (9 victoires contre 6) ; variante « pire cas » : +58 |
 | 2026-12-03 | Sembene | Les planètes de départ ne sont pas toujours 0 et 1. | logs des parties de test |
 | 2026-12-03 | Bakugo2256 | Stratégie du 1er (Pikathu, 39,5 pts) : sur une planète disputée il met **3 à 5 unités d'un coup** (jamais 1-2 éparpillées) et gagne le pont ; puis saut de 2 cases (5 unités sur une planète neuve + propagation depuis elle), puis 1 unité sur 5 planètes neuves par tour. Nos unités chutent par attrition (43 contre 54 au tour 12) quand il nous encercle. | 4 parties contre Pikathu rejouées avec `Bakugo2256/outils/replay.py` (0 écart avec le score final) : 6-23, 12-30, 22-62, 23-61 |
+| 2026-12-03 | Sembene | Les unités ne disparaissent que par l'**érosion** (et la propagation). Le n° 1 en perd 1,2 par tour, Sembene v5-v7 3,3 : au tour 30, 90 unités contre 44, et il gagne chaque planète disputée. Il concentre (38 % des tours ses 5 unités sur une seule planète, souvent une attaque à fond) et garde un territoire compact ; on pose la moitié de nos unités sur des planètes érodées le même tour. | `Sembene/outils/study.py` sur 16 parties contre « We are soo back » ; détail dans `Sembene/README.md` |
 
 ## Outils (Sembene)
 
@@ -36,6 +37,9 @@
 - `Sembene/outils/replay_log.py log.json` : reconstruit une vraie partie tour par tour (planètes, unités, tolérance).
 - `Sembene/bench.py` : rejoue 14 parties fixes contre le haut du classement (`--replay`) ; à refaire quand les
   adversaires resoumettent (leurs anciens agents ne sont plus jouables).
+- `Sembene/outils/study.py logs...` : statistiques par joueur sur de vraies parties (érosion, placements,
+  attaques, concentration, propagations).
+- `Sembene/outils/maps.py` : catalogue des cartes (poches derrière une porte, partie miroir, proportions).
 - **Soumissions (règles d'équipe, voir AGENTS.md) :** on comprend le jeu avant de soumettre ; **une soumission à
   la fois** : si une soumission est en cours de classement, on attend qu'elle soit finie avant d'en envoyer une
   autre.
