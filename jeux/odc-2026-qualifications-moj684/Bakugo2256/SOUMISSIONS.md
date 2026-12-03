@@ -27,3 +27,14 @@ Essais 11:15-11:30 (non soumis) : minimax profondeur 1 + alpha-bêta (Neumann/Ja
 - unités 1,0 : 53-129 ; **unités 2,5 : 90-92** ; 4,0 : -326 ; territoire, portes, largeur, compacité, tolérance, érosion 3, verrou : tous pires.
 - mélange pire cas / moyenne (ROB) : **0,5 : 97-91 (+70)** ; 0,7 + potentiel de propagation 1,5 : 99-83 (+49) ; 0,7 : -196.
 - en ligne (mêmes graines, mêmes agents), minimax pur (unités 2,5) : **Insomniacc -49 contre -106 pour v19**, mais **yenesaay -176 contre -10**. Variantes ROB en cours de test contre yenesaay.
+
+**Variantes de simply_ablaye v20 (13:40-14:00, non soumises)**, 6 graines (11 22 33 44 77 111) contre Insomniacc (agent 6963163) et yenesaay (6960891), mêmes agents pour toutes :
+| Variante | Insomniacc | yenesaay | Total |
+|---|---|---|---|
+| **v20 telle quelle** | -64 | **+49** | **-15** |
+| B : W_GRAV 2,6 -> 3,5 | -40 | +6 | -34 |
+| B30 : W_GRAV 3,0 | -62 | -28 | -90 |
+| A : W_VOR 1,05 -> 2,0 | -49 | -22 | -71 |
+| D : + territoire bloqué de Sembene v22 (poids 1,0) | -57 | -24 | -81 |
+| C : POCKW 0 -> 1,0 | -64 | -57 | -121 |
+Tout ce qui pousse le territoire aide contre Insomniacc et coûte plus contre yenesaay. v20 reste la meilleure : la garder jusqu'à 15:00.
