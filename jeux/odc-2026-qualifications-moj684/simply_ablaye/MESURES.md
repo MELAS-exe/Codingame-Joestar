@@ -123,3 +123,55 @@ dont 3 de plus de 70 planètes (seulement 3 grandes cartes trouvées en 24 parti
 **4. Égalité de planètes :** l'énoncé n'en parle pas (seulement « contrôler plus de planètes »). Dans 4 parties de test
 à égalité (6-6, 6-6, 18-18, 18-18), CodinGame nous classe 1er à chaque fois, même avec moins d'unités (102 contre
 103) : ce n'est pas les unités qui départagent, c'est sans doute l'ordre des joueurs. À compter comme un nul.
+
+## Essai v12 : recherche en 2 étapes (copie de v10, 10:15-10:50)
+
+Part des combinaisons parcourues sur CodinGame : petites cartes 20 % → 85 %, 40-70 planètes 22 % → 99 %, plus de 70
+planètes 7 % → 29 % ; pic à 43 ms. Arène à 10 ms contre v10 (46 parties ≤ 70 planètes + 6 parties > 70) :
+
+| Variante | V-D (N) | % des parties décidées |
+|---|---|---|
+| 2 étapes, note rapide simple, 30 meilleures | 12-28 (12) | 30 % |
+| 2 étapes, note complète sans usure (FASTMODE) | 15-25 (12) | 38 % |
+| 2 étapes, 60 meilleures | 21-17 (14) | 55 % |
+| 2 étapes + meilleure base | 21-18 (13) | 54 % |
+| 2 étapes + FASTMODE + meilleure base | 18-22 (12) | 45 % |
+| 2 étapes, 60 meilleures + meilleure base | 18-19 (15) | 49 % |
+| 2 étapes, 100 meilleures + meilleure base | 16-17 (19) | 48 % |
+
+## Bot de réserve sur la nouvelle référence Bakugo v4.1 (`bots/bot_r41_reserve.cpp`, 11:00-11:15)
+
+Arène à 10 ms contre v4.1 (même code sans les options) :
+
+| Variante | V-D (N) | % décidées | ≤ 70 planètes | > 70 planètes |
+|---|---|---|---|---|
+| meilleure base | 16-19 (17) | 46 % | 13-16, +0,3 | 3-3, 0 |
+| 2 étapes, 60 meilleures | 20-19 (13) | 51 % | 16-17, -0,5 | 4-2, +1,3 |
+| 2 étapes + meilleure base | 18-23 (11) | 44 % | 15-21, -2,4 | 3-2, +6,3 |
+
+Aucune ne bat v4.1 : **le bot de réserve est v4.1 lui-même** (Bakugo2256/bots/bot_v4_1.cpp, 38,6 points, 10e, classement
+terminé). Pas de test contre le top : inutile sans gain dans l'arène.
+
+## Apprendre des meilleurs (replays, 11:00-11:35)
+
+53 parties de v4.1 contre le top 6 (Insomniacc, Ronhy, greedy_kakarot, dembouz11, ABM-IX, GAMINGZIYAD), 1 922 décisions.
+`outils/imit.py` fait jouer notre bot à leur place dans le même état : même coup 9 à 24 % du temps.
+
+| Phase | Ils propagent | Notre bot à leur place |
+|---|---|---|
+| milieu | 37-61 % | 63-80 % |
+| fin | 40-53 % | 92-100 % |
+
+`outils/spreadstat.py` : eux 50 % des tours, source à 8,8 unités et 4,4 voisines ; nous 64 %, 7,4 unités, 5,0 voisines.
+
+| Essai sur v4.1 (`bots/bot_r41_reserve.cpp`) | Arène contre v4.1 | Contre le top | Décision |
+|---|---|---|---|
+| coût de propagation 2 | 21-21 | 4 V / 7 D, -57 (v4.1 : 3 / 9, -42) | rejeté |
+| coût 5 | 19-28 | | rejeté |
+| bonus de propagation / 2 | 20-19 | | rejeté |
+| source à 8+ unités pour propager | 13-35 | | rejeté |
+| source à 10+ unités | 6-41 | | rejeté |
+| 17 poids réglés par SPSA pour imiter le top (`outils/spsa_imit.py`) | accord 40,5 % → 42 % (bruit) | | rejeté |
+
+Conclusion : le n° 1 ne joue pas la même évaluation mieux réglée ; il faudrait une autre approche.
+v4.1 resoumise à 11:35 (soumission 41895682) après la soumission 41895260 finie à 34,78 (39e).

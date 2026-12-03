@@ -19,3 +19,19 @@ Pendant qu'une soumission joue ses parties de classement (« en cours »), les p
 | 09:49 | v6 | 37,13 | 14e | 441 | fini | |
 | 09:59 | v6 | 37,34 | 16e | 458 | fini | |
 | 10:09 | v6 | 37,13 | 18e | 470 | fini | |
+| 10:48 | v6 | 38,67 | 7e | 503 | fini | |
+
+## Surveillance du Sénégal (points / rang / % de classement)
+
+| Heure (UTC) | Relevé |
+|---|---|
+| 10:57 | Joestar (Ronhy) 38.6 / 10e / 100 % ; Pikathu 38.61 / 8e / 100 % ; Zigfreak2022 35.24 / 48e / 100 % ; Mouhasup 28.17 / 182e / 100 % ; ndeyefatousow1962 37.58 / 16e / 100 % ; yenesaay 37.42 / 18e / 100 % |
+
+## Surveillance du Sénégal (points / rang / % de classement)
+
+| Heure (UTC) | Relevé |
+|---|---|
+| 10:59 | Joestar (soumission 41894242) 25.82 / 241e / 20 % ; Pikathu 38.6 / 11e / 100 % ; Zigfreak2022 29.11 / 149e / 14 % ; Mouhasup 28.71 / 162e / 100 % ; ndeyefatousow1962 37.4 / 18e / 100 % ; yenesaay 37.45 / 17e / 100 % |
+| 11:09 | Joestar (soumission 41894602) 32.19 / 86e / 50 % ; Pikathu 38.23 / 13e / 100 % ; Zigfreak2022 32.21 / 84e / 40 % ; Mouhasup 26.81 / 210e / 80 % ; ndeyefatousow1962 34.4 / 48e / 76 % ; yenesaay 37.82 / 14e / 100 % |
+| 11:16 | Joestar (soumission 41894916) 32.19 / 95e / 52 % ; dembouz11 39.59 / 8e / 100 % ; Pikathu 37.95 / 13e / 100 % ; Zigfreak2022 35.28 / 39e / 100 % ; Mouhasup 28.24 / 181e / 100 % ; ndeyefatousow1962 35.56 / 28e / 100 % ; yenesaay 34.0 / 57e / 44 % |
+| 11:26 | Joestar (soumission 41895260) 31.38 / 94e / 56 % ; dembouz11 39.58 / 6e / 100 % ; Pikathu 27.76 / 186e / 20 % ; Zigfreak2022 35.1 / 30e / 88 % ; Mouhasup 21.45 / 324e / 100 % ; ndeyefatousow1962 31.83 / 86e / 52 % ; yenesaay 34.61 / 41e / 88 % |
