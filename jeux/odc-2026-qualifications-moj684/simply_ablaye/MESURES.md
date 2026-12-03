@@ -232,3 +232,24 @@ en milieu de partie (v17 : 50 %) et 92 % en fin (v17 : 72 %). v17 contre lui : 3
 | **v20 : W_SPR 1,0** | **5 V / 3 D, +8** | **1 V / 7 D, -85** | 20 V / 25 D (grandes cartes 4-2) |
 | W_SPR 1,4 | 3 V / 6 D, -21 | | |
 | v18 = v17 + Nash | | 1 V / 6 D (8 parties) | 21 V / 21 D |
+
+## v22 = v20 + plafond de la valeur des unités en fin de partie (13:35-13:58)
+
+Idée commune de 5 IA consultées : au-delà de min(tours restants + 1, 5) unités d'avance, une unité ne vaut presque
+plus rien (0,05) dans les SATT derniers tours, pour arrêter d'empiler en fin de partie.
+
+| Variante (arène contre v20, 52 parties) | V-D (N) | Écart |
+|---|---|---|
+| SATT 10 | 25-21 (6) | +2,85 |
+| SATT 15 | 24-18 (10) | +3,77 |
+| SATT 20 | 19-24 (9) | -2,38 |
+| SATT 15, excès 0,2 | 23-21 (8) | -1,08 |
+| SATT 15, W_SPR 0,85 | 29-15 (8) | +5,02 |
+| **SATT 15, poids 1,5 (v22)** | **32-14 (6)** | **+5,17** |
+
+| Contre de vrais adversaires (mêmes parties) | v20 | v21 (SATT 15) | **v22** |
+|---|---|---|---|
+| top 10 (20 parties) | ~-8 / partie (autre lot) | 7 V / 10 D, -2,0 / partie | **7 V / 12 D, -1,25 / partie** |
+| KerberoX = yenesaay, 2e (13 parties) | 2 V / 9 D, -144 | | **4 V / 6 D, -84** |
+
+v22 soumise à 13:58 (41901172).
