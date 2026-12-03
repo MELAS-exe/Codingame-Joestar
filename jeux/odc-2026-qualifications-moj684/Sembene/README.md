@@ -371,3 +371,22 @@ Firing spends the feeder the turn after each tie and leaves it below 5, which is
 
 #1 (Insomniacc) resubmitted around 12:30: their new agent is 6960989 and the old games can no longer be replayed.
 The 10 reference maps are replayed by seed (`seeds.txt`, `cg.py --options seed=N`) against the new agent.
+
+## v22 : territoire (Voronoi), 2026-12-03 13h
+
+v22 = v19 + un terme de territoire, comme les bots de Tron : chaque planète libre compte pour le camp qui l'atteint
+en moins de sauts **sans traverser une planète adverse**, VW par planète (x massP x timeScale). v19 avait déjà un terme
+de distance, mais à travers le territoire adverse et pesant ~0,1 planète.
+
+Arène locale contre v19 (150 parties, `alioukun/outils/ref.py`, SIMTIME) : VW 0 : +0,00 (contrôle) ; 1 : +0,12 ;
+2 : +0,23 ; 3 : +0,09 ; 4 : +1,06 ; 5 : -0,15 ; 6 : -0,03 ; 8 : -1,15. Bruit d'environ ±1 : l'arène ne départage pas.
+
+Contre les vrais adversaires, mêmes 10 graines 11..111 (`outils/bench_seeds.sh`) :
+
+| | Insomniacc (n° 1, agent 6961255) | yenesaay (agent 6960891) | Total |
+|---|---|---|---|
+| v19 | -103 (2 V / 1 N / 7 D) | -10 (mesure Bakugo2256) | -113 |
+| **v22, VW 2** | **-47** (3 V / 1 N / 6 D) | -27 | **-74** |
+| v22, VW 4 | -64 (1 V / 4 N / 5 D) | -19 | -83 |
+
+v22 (VW 2) soumise à 13:03 (41899225).

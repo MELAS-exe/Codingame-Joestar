@@ -10,3 +10,4 @@ soumissions de l'IDE) : l'API peut afficher l'ancien meilleur score longtemps ap
 | 2026-12-03 11:13 | v14b (41894916) | 35,11 | 100 % | 36e | Bakugo2256 v4.3 (v4.1 + sécurité de temps) + renumérotation interne des planètes | arène sur v4.1 : +0,27 / partie |
 | 2026-12-03 11:22 | Bakugo2256 v4.1 resoumis (41895260) | 34,78 | 100 % | 38e | aucun (même code qu'à 10:25 : 38,50) | bruit du classement + niveau qui monte |
 | 2026-12-03 12:02 | v19 (41896867) | 36,85 | 100 % | 15e | v17 (v4.1 + verrou exact + voisinage v16 + contrôle des portes) + équilibre de Nash de simply_ablaye v13 | contre le n° 1, 10 mêmes parties : -73 (v17 -104, v16 -171) |
+| 2026-12-03 13:03 | v22 (41899225) | | | | v19 + territoire (Voronoi sans traverser l'adversaire, VW 2) | 10 graines : Insomniacc -47 (v19 -103), yenesaay -27 (v19 -10) ; arène contre v19 +0,23 / partie |
