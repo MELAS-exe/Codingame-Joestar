@@ -6,5 +6,5 @@ points.
 
 | Joueur | Points | Complétion | Rang | Version | Fichier | Date |
 |---|---|---|---|---|---|---|
-| simply_ablaye | 22,43 | 100 % | 20e / 41 | v1 | [simply_ablaye/bots/bot_v1.cpp](simply_ablaye/bots/bot_v1.cpp) | 2026-12-03 |
+| simply_ablaye | 30,56 | 100 % | 25e / 194 | v3 | [simply_ablaye/bots/bot_v3.cpp](simply_ablaye/bots/bot_v3.cpp) | 2026-12-03 |
 | Bakugo2256 | 29,72 | 100 % | 25e / 173 | v1 | [Bakugo2256/bots/bot_v1.cpp](Bakugo2256/bots/bot_v1.cpp) | 2026-12-03 |

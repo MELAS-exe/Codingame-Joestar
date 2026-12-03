@@ -30,3 +30,12 @@ que la partie d'origine, seul notre code change. Score = planètes contrôlées 
 | 933958677 | Survivors | perdu | perdu 16-22 | **gagné 24-14** |
 | 933958408 | NIFLHEIM | perdu | **gagné 34-2** | |
 | 933958295 | Survivors | perdu | perdu 10-39 | |
+
+## Arène locale (`outils/arena.py`, 23 vraies cartes, chaque carte jouée aux deux places = 46 parties)
+
+| Match | V | D | N | Écart moyen |
+|---|---|---|---|---|
+| v3 contre v1 | 42 | 3 | 1 | +13,8 |
+| v3 contre Sembene v4 (Java) | 18 | 26 | 2 | -5,5 |
+| v4 (fusion v3 + Sembene v4) contre Sembene v4 | 28 | 9 | 9 | +7,4 |
+| v4 contre v3 | 21 | 23 | 2 | +1,3 |
