@@ -15,3 +15,4 @@ soumissions de l'IDE) : l'API peut afficher l'ancien meilleur score longtemps ap
 | 2026-12-03 13:58 | v22 (v20 + plafond des unités en fin de partie, 41901172) | 33,05 | 100 % | 57e | | arène 32-14 contre v20 ; top 10 -1,25 / partie ; KerberoX -84 (v20 -144) |
 | 2026-12-03 14:07 | Sembene v19 resoumise (41901560) | en cours | | | v22 a fini à 33,05 (57e) : remise du meilleur score réel (37,27) | |
 | 2026-12-03 14:27 | v20 resoumise, tentative finale (41902356) | en cours | | | meilleur score réel de l'après-midi (36,55 à 13:31) ; v29 33,38, v22 33,05, v19 34,24 | |
+| 2026-12-03 14:34 | Sembene v29 resoumise, dernière tentative (41902691) | en cours | | | v20 resoumise était à 32,19 à 80 % | v29 : 9 V / 8 D contre KerberoX (meilleure) |
