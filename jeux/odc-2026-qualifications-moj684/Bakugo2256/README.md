@@ -24,6 +24,8 @@
 
 ## Ce qui a marché
 
+- **v3.1** : correctif de temps de v3 (contrôle du temps parfois jamais fait -> 2 timeouts sur 6 contre We are soo back).
+
 | Version | Changement | Effet mesuré |
 |---|---|---|
 | v1 (dev) | terme territoire BFS (0,5) | sans lui : enfermé derrière le pont, 7-19 et 4-18 contre les 2 premiers |
@@ -41,6 +43,9 @@
 | v2 (dev) | territoire 0,8 ou 1,2 | arène : perd contre 0,5 |
 | v2 (dev) | moins de confiance dans la prédiction (hedge 0,3-0,4) | arène : perd 31-50 |
 | v2 (dev) | hill climbing de la prédiction adverse seul | arène : perd 26-38 |
+| v4 (dev) | recuit simulé dans la phase stochastique de v10 (T0 = 1 et 3, guide §2) | local : 72-82 et 72-86 contre v4 sans recuit |
+| v4 (dev) | calibrage en grille des poids pont/verrou (guide §6) | 0,6/3,0 reste le meilleur (+1172) ; 0,3 : +441 ; 1,2 : +810 ; verrou 1,5 : +643 |
+| v4 | planète verrouillée (pont) sur alioukun v10 | local 119-51 mais contre le top 4 pas mieux que v10 (24 parties, bruit) |
 | v2 (dev) | opposant `me` en partie de test | c'est le code envoyé contre lui-même (miroir), pas la soumission : inutile pour comparer |
 
 ## Outils
