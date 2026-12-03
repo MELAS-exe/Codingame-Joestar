@@ -208,6 +208,19 @@ carte au tour 1 sur stderr (`G n a-b ...`, `P nous eux`), comme nos bots Java, p
 - Les parties de classement d'une ancienne soumission ne se rejouent plus (404) : seules celles de la soumission
   active et nos parties test le peuvent. `v41_losses.json` : les 27 non-victoires de v4.1, rejouables.
 
+## Les défaites en place 1 : un biais de numérotation, 2026-12-03
+
+- **Auto-arène v4.1 contre v4.1** (même bot, temps compté en évaluations) : place 0 26 V / 18 D (+0,96 par partie).
+  En inversant les numéros des planètes (i -> n-1-i), l'avantage s'inverse : 18 V / 27 D (-2,00). Ce n'est donc pas la
+  place mais la numérotation : le bot départage les égalités par numéro de planète (boucles i = 0..N, premier gardé).
+- **En classement** (v7 et v9, qui écrivent la carte) : nos pires parties sont en place 1 avec le plus petit numéro de
+  départ (v9 5 V / 7 D, +3,1 ; v7 9 V / 9 D), contre 70-90 % de victoires dans les trois autres cas.
+- **v14** = v4.1 qui renumérote en interne pour que notre départ ait le plus grand numéro (`bots/Player_v14.cpp`,
+  FLIP=0 : identique à v4.1, vérifié à +0,00). Arène contre v4.1 : **+0,93** (cartes d'origine), **-0,39** (numéros
+  inversés), soit +0,27 en moyenne ; l'inverse (FLIP=2) -1,93 / +1,39, soit -0,27. Le sens est constant mais petit :
+  changer la numérotation change surtout le résultat de chaque carte (±1-2 planètes), dans un sens ou l'autre.
+  Gain trop faible pour la règle de l'équipe : non soumise.
+
 ## Outils
 
 - `outils/rules_check.py`, `outils/replay_log.py`, `outils/local_ref.py` : voir le README du jeu.
