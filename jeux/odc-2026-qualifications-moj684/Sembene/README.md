@@ -390,3 +390,35 @@ Contre les vrais adversaires, mêmes 10 graines 11..111 (`outils/bench_seeds.sh`
 | v22, VW 4 | -64 (1 V / 4 N / 5 D) | -19 | -83 |
 
 v22 (VW 2) soumise à 13:03 (41899225).
+
+## v23-v25 et la nouvelle référence : le top 3, 2026-12-03 13h05-13h35
+
+- **v23** = v22 + un tour d'avance dans la matrice de Nash. Avec NASH = 1, v19-v22 rendaient l'équilibre calculé sur
+  l'évaluation à 1 tour (score2Ply ne tournait jamais). Chaque case (notre coup, son coup) est complétée par LAD tours
+  où chacun joue « empiler 5 et propager », érosion comprise. Arène contre v22 : LAD 1 **+1,64**, 2 -0,02, 3 -1,70 ;
+  plan glouton -4,03. Le score est aussi découpé en 14 parties avec des multiplicateurs KT (1 = v22) et un mode FEAT.
+- **Ajustement des poids** (`outils/fit_weights.py`) : 304 vraies parties, 19 712 positions, régression logistique
+  sur le vainqueur. Sur des parties tenues à part : 84,8 % de vainqueurs prédits (81,7 % avec les poids de v22).
+- **v24** = v23 (LAD 1) + multiplicateurs à mi-chemin entre 1 et l'ajustement. Arène contre v22 : **+4,05** / partie
+  (81 V / 150) ; poids ajustés complets +1,99, sans avance +0,91 (complets) et +2,41 (mi-chemin).
+- **v25** = v24 + résolution exacte de la porte bloquée (jeu simultané réduit, induction arrière, < 0,2 ms). Ne s'est
+  **jamais déclenchée** en arène (porte + nourrisseurs sans tolérance : n'arrive pas sur nos 75 cartes) : joue comme v24.
+
+**Référence depuis 13h25 : le top 3** (nb777, kukuna, yenesaay), 5 graines 11..55, `outils/bench_top.sh`, logs JSON
+dans `logs/top3/`, analyse `outils/top_study.py` :
+
+| | nb777 | kukuna | yenesaay | Total (V/N/D) |
+|---|---|---|---|---|
+| v19 | +12 | -17 | -19 | -24 (5/2/8) |
+| v22 | -40 | +11 | -35 | -64 (5/1/9) |
+| **v24** | -6 | +3 | +36 | **+33 (10/2/3)** |
+| v25 (= v24 en jeu) | -7 | -5 | +22 | +10 (7/3/5) |
+
+v24 et v25 jouent pareil : 23 points d'écart = le bruit d'une série de 15 parties. Autres mesures réelles : contre
+yenesaay graines 11..111, v19 -10, v22 -27, v23 -11, v24 -51 ; contre Insomniacc v19 -103, v22 -47, v23 -83, v24 -42
+(bot différent pour v24). Sur les 35 parties qu'ont jouées v19, v22 et v24 : v24 -60, v22 -138, v19 -137.
+
+Où le top 3 nous bat (60 parties par adversaire, toutes versions) : à égalité avec kukuna et yenesaay. **nb777** est
+le seul qui gagne nettement (-41) : il tient plus le milieu au tour 10 (5,45 planètes contre 4,25) et creuse l'écart
+entre les tours 10 et 20 (15,7 contre 12,9), malgré plus d'érosion que nous. La graine 55 coûtait -15 à v19 et v22
+contre les trois ; v24 et v25 la jouent à 0 / +5.
