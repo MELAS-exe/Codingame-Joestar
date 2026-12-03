@@ -194,6 +194,20 @@ carte au tour 1 sur stderr (`G n a-b ...`, `P nous eux`), comme nos bots Java, p
   **v12 +40, v4.1 +98 (14 V / 20)**. v12 ne remplit pas la règle (au moins autant contre le top) : **non soumise**.
   Comme pour v4 et v9, l'arène locale et le top en ligne ne vont pas dans le même sens ; 20 parties restent bruitées.
 
+## v13 : compte exact de la course à la porte sur v4.1, 2026-12-03
+
+- **v13** = Bakugo2256 v4.1 + course à la porte comptée dès avant le verrou (tolérance sur la porte x 5, puis
+  tolérance et unités des voisines, un cinquième de l'anneau suivant), sur toutes les portes (gateSz > 0).
+  Arène contre v4.1 (même code sans le terme) : **-0,36 (poids 1), -0,39 (0,5), -3,43 (2)**. Pas mieux : abandonnée.
+- **Les petites poches ne sont plus le point faible avec v4.1** (83 parties de classement de la soumission 41892795,
+  taille de carte = nombre de tours) : cartes de 27 planètes ou moins 14 V / 4 D ; 28-45 planètes 33 V / 16 D ;
+  46 et plus 9 V / 1 D. Place 0 : 27 V / 6 D ; **place 1 : 29 V / 15 D**. Le terme « planète verrouillée » de
+  Bakugo2256 règle déjà la course à la porte.
+- **Un forfait par timeout** (934253366, tour 14, contre ZeroLatency) : v4.1 garde le budget de 28 ms de v10 sans la
+  sécurité de temps de v9.
+- Les parties de classement d'une ancienne soumission ne se rejouent plus (404) : seules celles de la soumission
+  active et nos parties test le peuvent. `v41_losses.json` : les 27 non-victoires de v4.1, rejouables.
+
 ## Outils
 
 - `outils/rules_check.py`, `outils/replay_log.py`, `outils/local_ref.py` : voir le README du jeu.

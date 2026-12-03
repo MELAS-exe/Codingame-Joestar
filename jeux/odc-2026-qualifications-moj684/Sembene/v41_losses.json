@@ -1,0 +1,164 @@
+[
+ {
+  "agent": "Innovtech",
+  "game": 934259425,
+  "diff": -27.0,
+  "seat": 1
+ },
+ {
+  "agent": "Polytalents",
+  "game": 934280517,
+  "diff": -25.0,
+  "seat": 1
+ },
+ {
+  "agent": "ZeroLatency",
+  "game": 934253366,
+  "diff": -23.0,
+  "seat": 1
+ },
+ {
+  "agent": "N/A",
+  "game": 934286036,
+  "diff": -22.0,
+  "seat": 0
+ },
+ {
+  "agent": "ndam bots",
+  "game": 934289317,
+  "diff": -21.0,
+  "seat": 1
+ },
+ {
+  "agent": "Genius",
+  "game": 934260399,
+  "diff": -17.0,
+  "seat": 1
+ },
+ {
+  "agent": "Virtual Vision Synergy",
+  "game": 934288351,
+  "diff": -17.0,
+  "seat": 1
+ },
+ {
+  "agent": "BoostUCC",
+  "game": 934271319,
+  "diff": -16.0,
+  "seat": 0
+ },
+ {
+  "agent": "Anwtta",
+  "game": 934271917,
+  "diff": -16.0,
+  "seat": 1
+ },
+ {
+  "agent": "NIFLHEIM",
+  "game": 934296186,
+  "diff": -16.0,
+  "seat": 1
+ },
+ {
+  "agent": "Virtual Vision Synergy",
+  "game": 934288425,
+  "diff": -14.0,
+  "seat": 1
+ },
+ {
+  "agent": "Leaders Team 1",
+  "game": 934268859,
+  "diff": -12.0,
+  "seat": 1
+ },
+ {
+  "agent": "Spades",
+  "game": 934262103,
+  "diff": -11.0,
+  "seat": 1
+ },
+ {
+  "agent": "FlaraBobDev",
+  "game": 934273857,
+  "diff": -11.0,
+  "seat": 1
+ },
+ {
+  "agent": "4MUSKETEERS",
+  "game": 934263195,
+  "diff": -10.0,
+  "seat": 0
+ },
+ {
+  "agent": "TeeeBe",
+  "game": 934316410,
+  "diff": -10.0,
+  "seat": 1
+ },
+ {
+  "agent": "4MUSKETEERS",
+  "game": 934262187,
+  "diff": -9.0,
+  "seat": 0
+ },
+ {
+  "agent": "Polytalents",
+  "game": 934277798,
+  "diff": -4.0,
+  "seat": 0
+ },
+ {
+  "agent": "ENSAE's Musketeer",
+  "game": 934269520,
+  "diff": -2.0,
+  "seat": 0
+ },
+ {
+  "agent": "N/A",
+  "game": 934271211,
+  "diff": -2.0,
+  "seat": 1
+ },
+ {
+  "agent": "N/A",
+  "game": 934270744,
+  "diff": -1.0,
+  "seat": 1
+ },
+ {
+  "agent": "kernel panic",
+  "game": 934259541,
+  "diff": 0.0,
+  "seat": 1
+ },
+ {
+  "agent": "SKY TEAM",
+  "game": 934260999,
+  "diff": 0.0,
+  "seat": 0
+ },
+ {
+  "agent": "Oyo biso",
+  "game": 934267418,
+  "diff": 0.0,
+  "seat": 1
+ },
+ {
+  "agent": "RagMad",
+  "game": 934286109,
+  "diff": 0.0,
+  "seat": 0
+ },
+ {
+  "agent": "Virtual Vision Synergy",
+  "game": 934291896,
+  "diff": 0.0,
+  "seat": 0
+ },
+ {
+  "agent": "NIFLHEIM",
+  "game": 934296018,
+  "diff": 0.0,
+  "seat": 0
+ }
+]
