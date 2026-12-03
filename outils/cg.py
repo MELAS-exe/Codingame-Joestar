@@ -97,6 +97,8 @@ def play(args, testcase=None):
             body["replay_game_id"] = args.replay
         else:
             body["opponents"] = args.opponents.split(",")
+            if args.options:   # e.g. "seed=941895870": the map of a game we can't replay
+                body["game_options"] = args.options
     d = call("POST", base(args.kind, args.id) + "/test-games?wait=30&format=json", body)
     if d.get("status") not in ("done", "failed") or isinstance(d.get("log"), str):
         if d.get("test_game_id"):
@@ -131,6 +133,7 @@ def main():
     ap.add_argument("--testcase", type=int, help="puzzles d'optimisation : le numéro du cas de test")
     ap.add_argument("--opponents", default="default", help="jeux multijoueurs : default, boss, me ou des agent_id, séparés par des virgules (un par adversaire, ex. default,default)")
     ap.add_argument("--replay", type=int, help="jeux multijoueurs : rejoue la partie de ce numéro (game_id) avec ce code, pour comparer deux versions sur la même partie")
+    ap.add_argument("--options", help="jeux multijoueurs : options de la partie, ex. seed=941895870 (la carte d'une partie qu'on ne peut pas rejouer)")
     ap.add_argument("--strip-comments", action="store_true", help="retire les lignes de commentaire // du code envoyé")
     ap.add_argument("--save-log", help="enregistre le log JSON de la partie dans ce fichier (test seulement)")
     args = ap.parse_args()

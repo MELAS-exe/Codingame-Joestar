@@ -292,3 +292,28 @@ de 2 ou moins) ; comment chacun la ravitaille, et ce qu'il avait préparé avant
 - `outils/battles.py fetch|report <submission_id>` : récupère les parties de classement d'une soumission (format
   des logs de test, nous = joueur 0) et les classe par type de carte, place, taille.
 - `outils/walls.py` : le mur défensif et offensif sur chaque carte (taille, résistance à l'érosion, coupe minimale).
+
+## v17: gateway control, and how #2 beat #1
+
+**v17** = v16 + a gateway term (GW = 3): holding a gateway planet counts for the size of the region behind it.
+- Local arena against v16: +4.18 (GW 1), +3.04 (GW 3), +3.84 (GW 6).
+- The same 10 games against #1 (agent 6951910), replayed: total −104 (v16: −171), 3 wins or draws (v16: 1 draw).
+  Middle planets held at turn 10, summed over the games: 18 vs 51 (v16: 9 vs 63); at turn 20: 32 vs 104 (v16: 8 vs 121).
+  Standoffs: 17 (v16: 38). Logs in logs/wasb17/.
+- One replay hit a timeout at turn 50 of an 84-planet map (not reproduced: a server spike).
+
+**Ranking game 934428978: Antsika (#2) beat #1 21–17** (logs/others/antsika_vs_1.json).
+Other players' ranking games can be read with GET /games/{id}, but without stderr, so the map is missing.
+The seed is in the log: `cg.py test ... --options seed=941895870` replays the same map with our bot, which prints it
+(logs/others/v17_seed941895870.json: v17 against #1 from #1's seat, lost 16–22).
+
+What Antsika did:
+- Took the two middle hubs (4 and 5, degree 7) by turn 4 and never lost them (middle 3–1 from turn 4 to the end).
+- Concentrated: almost every turn is 5x or 4x+1 on one planet, and it kept hitting the same target
+  (5x11, 5x11, 4x11, 4x11 on #1's planet 11; 5x35 several turns) until it fell. #1 burned its turns defending 11.
+- Went from 15–15 at turn 11 to 21–17 at turn 19 that way, then just held.
+
+What v17 did on the same map: spread its placements over 4–5 of #1's planets (2x22 3x2, 1x22 4x1, ...),
+took none of them, and lost the middle 1–2 by turn 10.
+
+Next: concentrate attacks (one target per turn, the same until it falls) and keep the middle hubs before attacking.
