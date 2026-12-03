@@ -442,3 +442,18 @@ n'est sûr. Le classement de CodinGame (des centaines de parties) reste la seule
 sur le pont et propage depuis 4 : 6 contre 5, il prend le pont puis la carte (4-19). v20 met 3 sur 5 au tour 1 : 4
 unités au tour 2, pas de propagation possible. v24 met 5 sur 5 et propage au tour 2 : 6-6, 0 à la fin. Règle à tester :
 au tour 1, empiler 5 sur notre planète voisine du pont disputé pour pouvoir propager dedans au tour 2.
+
+## v29 : ouverture du pont, 2026-12-03 13h45-14h10
+
+v29 = v20 (v26) + `bridgeRule` : au tour 1, s'il existe une planète à 2 sauts des deux départs (un pont) et qu'aucune de nos
+planètes voisines ne tiendra 5 unités après notre coup, on empile 5 sur notre voisine du pont le plus central et on
+propage depuis le départ ; au tour 2, si le pont n'est pas à nous, 5 sur le pont + propagation depuis cette pile.
+29 cartes sur 75 ont un tel pont.
+
+- Graine 55 contre nb777 : **0** (v20 : -15), même ouverture que le top 3.
+- Arène contre v20 (150 parties) : **+2,78** / partie (62 V / 36 D / 52 N) ; v20 contre lui-même : +0,59 ; v24 contre v20 : +0,01.
+- Les 68 parties de classement de v20 (42 V / 9 N / 17 D, +525) : sans propagation au tour 1, -0,67 / partie (6 parties) ;
+  avec, +8,53. Petites cartes (25 planètes ou moins) les plus faibles : +3,36 / partie, 4 D sur 11.
+  Les adversaires qui nous battent propagent plus (0,55 par tour en milieu de partie contre 0,46) et concentrent plus.
+
+v29 sera soumise dès que le classement de v19 (41901560, resoumise par simply_ablaye à 14:07) atteint 100 %.
