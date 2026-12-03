@@ -457,3 +457,14 @@ propage depuis le départ ; au tour 2, si le pont n'est pas à nous, 5 sur le po
   Les adversaires qui nous battent propagent plus (0,55 par tour en milieu de partie contre 0,46) et concentrent plus.
 
 v29 sera soumise dès que le classement de v19 (41901560, resoumise par simply_ablaye à 14:07) atteint 100 %.
+
+## Bilan, 14h30 : v29, les portes et le milieu
+
+- v29 (41901839) coupée à 66 parties de classement par la resoumission finale de v20 (simply_ablaye, 14:27) :
+  42 V / 5 N / 19 D, **+4,92 / partie**, contre v20 42 V / 9 N / 17 D, **+7,72** (68 parties). Pas de gain visible.
+- Sur les 30 parties de v20 contre le top 3 avec carte (v26 + v28) :
+  - **le milieu au tour 10 décide** : en retard 12 fois -> 1 V / 10 D (-10,4 / partie) ; en avance 13 fois -> 8 V / 4 D
+    (+9,4) ; à égalité 5 fois -> 3 V / 0 D.
+  - **les portes** (une planète qui ferme 3 planètes ou plus) : 12 parties sur 30 en ont. Ils en tiennent 17 à la fin,
+    nous 12 ; derrière leurs portes 158 planètes à eux contre 16 à nous ; derrière les nôtres 86 contre 26. Une porte
+    perdue = -12,2 / partie en moyenne.
