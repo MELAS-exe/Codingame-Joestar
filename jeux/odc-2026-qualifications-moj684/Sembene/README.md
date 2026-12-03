@@ -221,6 +221,14 @@ carte au tour 1 sur stderr (`G n a-b ...`, `P nous eux`), comme nos bots Java, p
   changer la numérotation change surtout le résultat de chaque carte (±1-2 planètes), dans un sens ou l'autre.
   Gain trop faible pour la règle de l'équipe : non soumise.
 
+## Temps par tour sur CodinGame (v14b, limite 50 ms), 2026-12-03
+
+3 parties test par budget contre « We are soo back », temps mesuré dans le bot (de la lecture au coup écrit) :
+budget 25 ms : max 25,7 / 25,6 / 30,3 ms ; 32 ms : max 34,2 / 30,1 / 31,7 ; **36 ms : 33,9 / 35,3 / 56,5** (un tour
+à +20 ms, aléa de la machine : au-dessus de 50, c'est un forfait). Des pics d'environ +20 ms arrivent donc environ une
+fois sur 350 tours : à 25 ms on reste sous 46 ms, à 32 ms un pic dépasse 50. On garde **25 ms** ; 28-30 ms donnerait
+~20 % de recherche en plus (environ +0,7 planète / partie) contre un risque de forfait.
+
 ## Outils
 
 - `outils/rules_check.py`, `outils/replay_log.py`, `outils/local_ref.py` : voir le README du jeu.
