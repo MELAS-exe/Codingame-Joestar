@@ -1,0 +1,29 @@
+# ODC Champions 2026 : qualifications (planètes)
+
+- **Page :** https://www.codingame.com/hackathon/odc-2026-qualifications-moj684
+- **Identifiant API :** `odc-2026-qualifications-moj684` (`cg.py ... challenge odc-2026-qualifications-moj684`)
+- **Type :** bot programming, 2 joueurs, coups simultanés
+- **Dates :** 2026-12-03, 9h-15h
+
+## Règles (énoncé)
+
+- Graphe de 16 à 90 planètes. On contrôle une planète si on y a **plus d'unités** que l'adversaire.
+- Chaque tour : 5 lignes = 5 planètes où poser 1 unité (on peut répéter la même planète), puis une 6e ligne :
+  une planète d'où **propager** (on retire 5 unités, chaque voisine reçoit +1) ou `NONE`.
+- On peut poser sur une planète où on a déjà des unités, ou voisine d'une planète qu'on contrôle (`canAssign`).
+- **Tolérance** : 5 par planète et par joueur, -1 à chaque tour où on y pose (peu importe combien d'unités).
+- Fin du tour : une planète avec plus de voisines adverses que de voisines à nous nous fait perdre 1 unité.
+- Fin après N tours (N = nombre de planètes). Gagne celui qui contrôle le plus de planètes.
+- 50 ms par tour, 1 s au premier.
+
+## Ce qu'on a découvert
+
+| Date | Joueur | Découverte | Preuve |
+|---|---|---|---|
+| 2026-12-03 | simply_ablaye | En cas d'égalité d'unités sur une planète, **personne** ne la contrôle (elle ne reste pas à l'ancien propriétaire). | `simply_ablaye/outils/check.py` rejoue 50 tours de 2 vraies parties : 0 écart avec cette règle, 3 écarts sinon. |
+| 2026-12-03 | simply_ablaye | Ordre exact : placements des deux joueurs, contrôle, propagations, contrôle, attrition (calculée sur le contrôle après propagation, appliquée en même temps partout). | même script, 0 écart. |
+| 2026-12-03 | simply_ablaye | Les cartes ont des **ponts** : planètes qui ouvrent une grande zone vide. Les meilleurs (Apollo, CHEM) prennent le pont d'abord ; un glouton qui ne regarde que les captures immédiates reste enfermé (5 planètes contre 21). | parties 933958111, 933959185 |
+
+## Idées à essayer
+
+- Évaluation « territoire » (planètes plus proches de nous que de l'adversaire, par BFS) : voir simply_ablaye v2.
