@@ -135,6 +135,25 @@ mur (pas 4) ; bonus quand une planète du mur est définitive ; planètes neutre
 presque comme à nous ; tolérance restante sur le mur valorisée (défendre par piles de 5) ; bonus de poche plafonné
 (ne jamais vider la maison) ; érosion sur plusieurs tours, UNITS 1,0 ; budget de temps 30 ms.
 
+## v8-v9 : partir des meilleurs bots de l'équipe (C++), 2026-12-03 10h
+
+On abandonne Java : le bot officiel de l'équipe est **alioukun v10** (37,38 points, 13e / 439). Compilation locale
+avec MSVC (`outils/msvc/build.bat`, en-tête `bits/stdc++.h` de remplacement).
+
+**Mesures sans bruit :** les bots comptent le temps en évaluations (`-DSIMTIME#x` : temps = évaluations × x ms), donc
+une partie se rejoue à l'identique. Calibrage sur CodinGame (partie test 934167674, sortie stderr) : v10 fait
+**4 146 évaluations par tour** en 28 ms sans pragma, **5 883 avec `#pragma GCC optimize("O3,unroll-loops")`**
+(CodinGame compile le C++ sans -O ; aucun bot de l'équipe n'avait ce pragma). Tour le plus long : 59,9 ms sans
+pragma, 37,6 ms avec.
+
+| Mesure (75 cartes × 2 places, sauf mention) | Résultat |
+|---|---|
+| v8 = Bakugo2256 v3 + tolérance sur le mur, arène à 600 simulations | +2,85 planètes / partie contre Bakugo v3 (53-28) ; marge du mur à 7 +0,37 ; territoire scellé -0,43 ; pénalité maison -1,94 |
+| la recherche vaut cher : v10 avec la moitié / 2 × / 4 × des évaluations contre v10 (budget bas) | -3,88 / +3,44 / +7,27 |
+| v10 : forfaits par timeout en classement (soumission 41890452) | **2 sur 69 parties** (tours 24 et 13) |
+| v9 = v10 + pragma + 25 ms + tolérance sur le mur (WT=3), contre v10, budget réel | **+2,81** (69 V, 41 D, 40 N) ; sans le terme du mur -0,81 |
+| contre Bakugo2256 v3 (600 simulations) | v10 +8,96, v9 +8,15 : pas de différence mesurable |
+
 ## Outils
 
 - `outils/rules_check.py`, `outils/replay_log.py`, `outils/local_ref.py` : voir le README du jeu.

@@ -40,10 +40,11 @@ def get(path):
     raise RuntimeError("échec " + path)
 
 
-def normalize(d):
+def normalize(d, me=None):
     agents = d["agents"]
-    me = next(a["index"] for a in agents if a.get("me"))
-    opp = next(a for a in agents if not a.get("me"))
+    if me is None:
+        me = next(a["index"] for a in agents if a.get("me"))
+    opp = next(a for a in agents if a["index"] != me)
     per = {0: [], 1: []}
     err = ""
     for fr in d["frames"]:
@@ -88,12 +89,19 @@ def fetch(sub):
     json.dump(board, open(os.path.join(out, "_leaderboard.json"), "w", encoding="utf-8"))
     json.dump(games, open(os.path.join(out, "_battles.json"), "w", encoding="utf-8"))
     print(len(board), "lignes de classement")
+    from collections import Counter
+    ours = Counter(pl.get("agent_id") for g in games for pl in g["players"]).most_common(1)[0][0]
     for g in games:
         p = os.path.join(out, f"{g['game_id']}.json")
         if not g.get("done") or os.path.exists(p):
             continue
         d = get(f"/games/{g['game_id']}?format=json")
-        json.dump(normalize(d), open(p, "w", encoding="utf-8"))
+        my_agent = next((pl.get("agent_id") for pl in g["players"] if pl.get("me")), None) or ours
+        me = next((a["index"] for a in d["agents"] if a.get("agent_id") == my_agent), None)
+        try:
+            json.dump(normalize(d, me), open(p, "w", encoding="utf-8"))
+        except (StopIteration, KeyError, IndexError) as e:
+            print("partie illisible", g["game_id"], e)
     print("logs dans", out)
 
 
