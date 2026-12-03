@@ -8,9 +8,10 @@ points.
 37,38 points, 13e / 439). Arène locale : bat Bakugo v3 29-7 (10 nuls) et simply_ablaye v6 46-0. Une nouvelle version
 ne se soumet que si elle bat v10 dans l'arène ET au moins autant contre le top, et une seule personne soumet.
 
-**Soumission en cours (2026-12-03 10:16 UTC) : [Sembene v9](Sembene/bots/Player_v9.cpp)** (soumission 41892358) =
-alioukun v10 + pragma O3 + 25 ms + tolérance sur le mur. Arène : +2,81 / partie contre v10 ; top 10 : +33 contre
--86 pour v10 sur les mêmes 20 parties. Ne soumettez rien avant la fin de son classement.
+**Soumission active (2026-12-03 10:25 UTC) : [Sembene v9](Sembene/bots/Player_v9.cpp)** (soumission 41892358) =
+alioukun v10 + pragma O3 + 25 ms + tolérance sur le mur : **36,61 points, 20e, 100 %**, donc un peu en dessous de
+v10 (37,38) malgré l'arène (+2,81 / partie) et le top 10 (+33 contre -86 sur les mêmes parties). Aucun forfait en
+56 parties. Si on veut revenir à v10, il faut la resoumettre (une seule personne).
 
 | Joueur | Points | Complétion | Rang | Version | Fichier | Date |
 |---|---|---|---|---|---|---|
