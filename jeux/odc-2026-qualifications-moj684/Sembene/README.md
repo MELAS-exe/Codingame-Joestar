@@ -253,6 +253,16 @@ casse l'égalité au tour 7, puis prend le reste du milieu.
 sur les planètes disputées voisines) plutôt que poser à répétition sur une planète disputée ; ne jamais brûler sa
 tolérance sur une égalité qu'une propagation peut tenir.
 
+## v15 : guerre de tolérance (copie du n° 1), et le bruit du classement, 2026-12-03 11h50
+
+- **v15** = v4.1 + TW x (notre tolérance - la sienne) sur les planètes disputées (écart de 5 ou moins). Arène contre
+  v4.1 : TW 1 +0,27, 3 +0,41, 6 +0,93, **10 +1,08** (70 V / 150), 20 -6,33, 40 -18,25. Contre le n° 1, mêmes 6
+  parties test rejouées (`replay_wasb_v15.txt`) : **-89 contre -75 pour v4.1**, 3 parties identiques. Ne copie pas son
+  jeu : non soumise.
+- **Le même code ne fait pas le même score** : Bakugo2256 v4.1 a fait 38,50 (9e) à 10:25 et 34,78 (38e) resoumis tel
+  quel à 11:22. Les écarts de 1 à 3 points entre nos versions en classement sont du bruit plus la montée du niveau ;
+  la remarque « les versions à 25 ms finissent plus bas » était fausse.
+
 ## Outils
 
 - `outils/rules_check.py`, `outils/replay_log.py`, `outils/local_ref.py` : voir le README du jeu.

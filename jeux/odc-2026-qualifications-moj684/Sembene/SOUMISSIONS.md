@@ -8,3 +8,4 @@ soumissions de l'IDE) : l'API peut afficher l'ancien meilleur score longtemps ap
 | 2026-12-03 09:14 | v7 (41889202) | 30,68 | 94 % | 72e / 378 | Java, recherche d'un tour | |
 | 2026-12-03 10:16 | v9 (41892358) | 36,61 | 100 % | 20e | alioukun v10 (bot officiel, 37,4 points) + pragma O3 + 25 ms + tolérance sur le mur | +2,81 / partie contre v10 en arène ; top 10 : +33 contre -86 pour v10 sur les mêmes parties |
 | 2026-12-03 11:13 | v14b (41894916) | 35,11 | 100 % | 36e | Bakugo2256 v4.3 (v4.1 + sécurité de temps) + renumérotation interne des planètes | arène sur v4.1 : +0,27 / partie |
+| 2026-12-03 11:22 | Bakugo2256 v4.1 resoumis (41895260) | 34,78 | 100 % | 38e | aucun (même code qu'à 10:25 : 38,50) | bruit du classement + niveau qui monte |

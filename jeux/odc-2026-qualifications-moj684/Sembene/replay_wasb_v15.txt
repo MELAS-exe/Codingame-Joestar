@@ -1,0 +1,7 @@
+6951910 partie 934392881: 13-36 (écart -23, référence -23)
+6951910 partie 934393133: 8-29 (écart -21, référence -19)
+6951910 partie 934393397: 17-21 (écart -4, référence +0)
+6951910 partie 934393691: 5-16 (écart -11, référence -11)
+6951910 partie 934393920: 7-20 (écart -13, référence -13)
+6951910 partie 934394224: 8-25 (écart -17, référence -9)
+TOTAL écart -89 (référence -75), 0/6 gagnées  [Player_v15.cpp]

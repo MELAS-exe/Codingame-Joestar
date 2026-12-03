@@ -12,10 +12,10 @@ Ancien bot officiel (2026-12-03 09:55) : [alioukun v10](alioukun/bots/bot_v10.cp
 **une nouvelle version doit battre v4.1 dans l'arène ET au moins autant contre le top.**
 Avant : Sembene v9 (41892358) 36,61 points, 20e. En test : Sembene v12 = v4.1 + ajouts de v9 (mur, 25 ms, carte sur stderr).
 
-**Sembene v14b (41894916, 11:13 UTC) : 35,11 points, 36e, 100 %** (v4.3 + renumérotation). Constat : les versions à
-25 ms finissent toutes plus bas que celles à 28 ms (v9 36,61, v4.3 35,61, v14b 35,11 contre v10 37,38, v4.2 37,42,
-v4.1 38,50). Le meilleur bot connu reste **Bakugo2256 v4.1 (28 ms)** : **resoumis tel quel à 11:22 UTC (41895260), classement en
-cours, ne soumettez rien d'autre avant la fin.**
+**Bakugo2256 v4.1 resoumis tel quel (41895260, 11:22 UTC) : 34,78 points, 38e, 100 %** (38,50 et 9e à 10:25 avec le
+même code). Le classement est donc très bruité et le niveau monte : le même bot perd 3,7 points en une heure, et les
+écarts entre versions (v4.3 35,61, v14b 35,11, v4.1 34,78) ne disent rien. Le classement à 11:50 est serré (10e
+37,61, 20e 36,25, 30e 35,09).
 
 | Joueur | Points | Complétion | Rang | Version | Fichier | Date |
 |---|---|---|---|---|---|---|
