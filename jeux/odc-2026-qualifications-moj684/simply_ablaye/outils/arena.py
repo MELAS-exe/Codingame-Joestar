@@ -62,8 +62,12 @@ if __name__ == '__main__':
     cA = A.split(); cB = B.split()
     maps = load_maps(); tasks = []
     for name, P, e, a, b in maps:
-        tasks.append(lambda P=P, e=e, a=a, b=b: play([cA, cB], P, e, (a, b)))
-        tasks.append(lambda P=P, e=e, a=a, b=b: -play([cB, cA], P, e, (a, b)))
-    with ThreadPoolExecutor(jobs) as ex: res = list(ex.map(lambda f: f(), tasks))
+        tasks.append((P, lambda P=P, e=e, a=a, b=b: play([cA, cB], P, e, (a, b))))
+        tasks.append((P, lambda P=P, e=e, a=a, b=b: -play([cB, cA], P, e, (a, b))))
+    with ThreadPoolExecutor(jobs) as ex: resP = list(ex.map(lambda t: (t[0], t[1]()), tasks))
+    res = [r for _, r in resP]
+    for lab, f in (('P<=70', lambda p: p <= 70), ('P>70', lambda p: p > 70)):
+        rr = [r for p, r in resP if f(p)]
+        if rr: print(f"  {lab}: {sum(r>0 for r in rr)} V / {sum(r<0 for r in rr)} D / {sum(r==0 for r in rr)} N, écart {sum(rr)/len(rr):+.2f} ({len(rr)} parties)")
     w = sum(r > 0 for r in res); l = sum(r < 0 for r in res)
     print(f"{A} contre {B} : {w} V / {l} D / {len(res)-w-l} N, écart moyen {sum(res)/len(res):+.2f} sur {len(maps)} cartes")

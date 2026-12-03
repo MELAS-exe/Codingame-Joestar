@@ -17,3 +17,5 @@ Pendant qu'une soumission joue ses parties de classement (« en cours »), les p
 | 09:29 | v6 | 32,02 | 58e | 400 | en cours (40 %) | |
 | 09:39 | v6 | 28,83 | 127e | 424 | en cours (24 %) | |
 | 09:49 | v6 | 37,13 | 14e | 441 | fini | |
+| 09:59 | v6 | 37,34 | 16e | 458 | fini | |
+| 10:09 | v6 | 37,13 | 18e | 470 | fini | |

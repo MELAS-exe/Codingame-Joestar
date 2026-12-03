@@ -26,7 +26,12 @@ using Clock = chrono::steady_clock;
 
 static const int MX = 96;
 static int N, E, TURN;
-static int ENDT = getenv("ENDT") ? atoi(getenv("ENDT")) : 0; // fin de partie : planètes seulement si turnsLeft < ENDT
+static double envd(const char* k, double d) { const char* v = getenv(k); return v ? atof(v) : d; }
+static int ENDT = (int)envd("ENDT", 0);
+static int NBASE = (int)envd("NBASE", 0);      // 0 = toutes les bases de propagation ; sinon les NBASE meilleures
+static int BESTBASE = (int)envd("BESTBASE", 0); // decide : meilleure base au lieu de la première à 5 unités
+static double BRW = envd("BRW", 0.0);          // bataille du pont : voisines à 5+ unités sur une planète disputée à égalité
+static double BUDMS = envd("BUD", 28.0); // fin de partie : planètes seulement si turnsLeft < ENDT
 static int degP[MX];
 static int adj[MX][MX];
 static int distG[MX][MX];
@@ -249,6 +254,11 @@ static double evalState(const St& s, int pl, int turnsLeft) {
 
             if (um > 0 && um == uo) {
                 v += 0.75 * (s.tol[pl][i] - s.tol[op][i]) * massP[i];
+                if (BRW > 0 && s.tol[pl][i] <= 2 && s.tol[op][i] <= 2) {
+                    int mb = 0, ob = 0;
+                    for (int k = 0; k < dg; k++) { int j = adj[i][k]; mb += s.u[pl][j] >= 5; ob += s.u[op][j] >= 5; }
+                    v += BRW * (mb - ob) * massP[i];
+                }
             }
         } else if (ownPost[i] == pl) {
             int d = eu[pl][i] - eu[op][i];
@@ -561,6 +571,13 @@ struct TopKeep {
     }
 };
 
+static double baseGain(const St& s, int pl, int i) {
+    int op = 1 - pl; double g = 0;
+    for (int k = 0; k < degP[i]; k++) { int j = adj[i][k]; int b = s.u[pl][j], o = s.u[op][j];
+        int before = b > o ? 1 : (o > b ? -1 : 0), after = (b + 1) > o ? 1 : (o > (b + 1) ? -1 : 0); g += (after - before) * massP[j]; }
+    if (s.u[pl][i] - 5 <= s.u[op][i] && s.u[pl][i] > s.u[op][i]) g -= massP[i];
+    return g;
+}
 static Mv searchMove(const St& s, int pl, const Mv* guesses, const double* gw, int nG,
                      const bool can[2][MX], int turnsLeft, Clock::time_point t0, double deadlineMs, int maxK,
                      double robustW = 0.0, const Mv* seedMv = nullptr, TopKeep* pool = nullptr) {
@@ -642,6 +659,11 @@ static Mv searchMove(const St& s, int pl, const Mv* guesses, const double* gw, i
 
     int baseSpreads[MX], nBaseSp = 0;
     for (int i = 0; i < N; i++) if (s.u[pl][i] >= 5) baseSpreads[nBaseSp++] = i;
+    if (NBASE > 0 && nBaseSp > NBASE) {
+        double bg[MX]; for (int b = 0; b < nBaseSp; b++) bg[baseSpreads[b]] = baseGain(s, pl, baseSpreads[b]);
+        sort(baseSpreads, baseSpreads + nBaseSp, [&](int x, int y) { return bg[x] > bg[y]; });
+        nBaseSp = NBASE;
+    }
 
     for (int i : sortedR) {
         if (elapsed() > deadlineMs) return best;
@@ -822,7 +844,8 @@ static Mv decide(const St& s, Clock::time_point t0, double budgetMs) {
     Mv my2 = searchMove(s, 0, oppGuesses2, oppGW2, nG2, can, turnsLeft, t0, budgetMs * 0.76, 0, 0.34, &my1, &pool);
 
     int baseSp = -1;
-    for (int i = 0; i < N; i++) if (s.u[0][i] >= 5) { baseSp = i; break; }
+    if (BESTBASE) { double bb = -1e18; for (int i = 0; i < N; i++) if (s.u[0][i] >= 5) { double g = baseGain(s, 0, i); if (g > bb) { bb = g; baseSp = i; } } }
+    else for (int i = 0; i < N; i++) if (s.u[0][i] >= 5) { baseSp = i; break; }
     for (int i = 0; i < N; i++) {
         if (can[0][i] && (degP[i] >= 3 || btwNorm[i] >= 0.22)) {
             Mv sb;
@@ -945,7 +968,7 @@ int main() {
             s.u[1][i] = (int16_t)u1; s.tol[1][i] = (int8_t)t1i;
             canIn[i] = c;
         }
-        double budget = (TURN == 1) ? 420.0 : 28.0;
+        double budget = (TURN == 1) ? 420.0 : BUDMS;
         Mv act = decide(s, t0, budget);
 
         int fallback = 0;

@@ -98,3 +98,28 @@ Constats :
 | « 5 sur une planète à 5+ voisines + propagation depuis elle » | déjà dans v10 (`searchMove` et le réservoir de `decide`, pour 3+ voisines) | | | | rien à ajouter |
 | fin de partie : planètes seulement dans les 2 derniers tours (ENDT=2) | 12 | 15 | 19 | -0,1 | rejeté |
 | idem dans les 3 derniers tours (ENDT=3) | 11 | 16 | 19 | -1,8 | rejeté |
+
+## Essais sur la copie de v10, série 2 (10:00-10:40)
+
+**1. Part des combinaisons parcourues par `searchMove` avant le chrono** (sur CodinGame, 10 parties, 228 tours) :
+
+| Cartes | Tours mesurés | % parcouru (moyenne) | Tours 2-4 | Tours 5-14 | Tours 15+ | Bases à 5+ unités (moy.) |
+|---|---|---|---|---|---|---|
+| moins de 40 planètes | 145 | 20 % | 31 % | 19 % | 17 % | 5,3 |
+| 40 à 70 | 47 | 22 % | 55 % | 27 % | 7 % | 5,2 |
+| plus de 70 | 8 | 7 % | 10 % | 5 % | | 1,0 |
+
+Pic à 39 ms mesuré une fois (budget 28 ms). Arène avec budget 10 ms pour imiter la couverture CodinGame, 26 cartes
+dont 3 de plus de 70 planètes (seulement 3 grandes cartes trouvées en 24 parties de test : elles sont rares).
+
+| Essai (contre v10, même budget) | Toutes | Cartes ≤ 70 | Cartes > 70 | Contre le top (18 mêmes parties) | Décision |
+|---|---|---|---|---|---|
+| 3 meilleures bases seulement (NBASE=3) | 11 V / 21 D, -2,4 | -0,8 | 1 V / 5 D, -14,7 | | rejeté |
+| meilleure base dans decide (BESTBASE) | **22 V / 11 D, +2,2** | +1,7 | 4 V / 2 D, +5,8 | **7 V / 9 D, -34** (v10 : 10 V / 7 D, +55) | rejeté (pire contre le top) |
+| BESTBASE + NBASE=3 | 20 V / 12 D, +2,0 | +0,7 | +11,5 | | non testé contre le top |
+| BESTBASE + bonus pont 1 | 20 V / 16 D, -0,6 | +0,6 | -9,7 | 2 défaites contre le n° 1 identiques à v10 (4-17, 5-21) | rejeté |
+| BESTBASE + bonus pont 3 | 14 V / 22 D, -0,3 | | | | rejeté |
+
+**4. Égalité de planètes :** l'énoncé n'en parle pas (seulement « contrôler plus de planètes »). Dans 4 parties de test
+à égalité (6-6, 6-6, 18-18, 18-18), CodinGame nous classe 1er à chaque fois, même avec moins d'unités (102 contre
+103) : ce n'est pas les unités qui départagent, c'est sans doute l'ordre des joueurs. À compter comme un nul.
