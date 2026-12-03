@@ -2,67 +2,58 @@
 
 ## En bref
 
-- **Meilleure soumission :** aucune pour l'instant.
-- **Langage :** Python (prototype). Le bon langage pour la version finale est le C++ (voir le comparatif plus bas).
-- **Idée principale :** la « gravitation » sur le graphe. Chaque planète qu'on ne contrôle pas attire nos unités avec
-  la force F(c) = Σ m(q) / (1 + d(c,q))², où d est la distance en sauts (BFS) et m la valeur de la planète
-  (1 + 0,15 × degré, × 2 si elle est à l'adversaire).
+- **Soumission en cours :** **v10** (soumission `41890452`, 2026-12-03 09:38 UTC) : [bots/bot_v10.cpp](bots/bot_v10.cpp)
+- **Langage :** C++ (`-O3 -std=c++17`)
+- **Compte partagé :** `Alioukun221` (vérifier `in_progress == false` avant toute soumission).
+- **Idée principale :** pipeline complet inspiré de la physique et du méta Bot Programming :
+  1. **Perception spatiale sur graphe** : centralité des plus courts chemins de **Brandes** (détection automatique des ponts / portes de poches) + **Champ de Potentiel Gravitationnel** $F(c) = \sum M(q) / (1 + d(c,q))^2$ + **Partitions de Voronoï** (BFS multi-sources).
+  2. **Évaluation physique durable (LFA + Cascade d'Érosion)** : simulation de $\min(3, \text{tours restants})$ tours supplémentaires d'érosion pure dans l'évaluation (détecte les pointes qui s'effondrent en chaîne et les restes d'attaques ratées qui fondent à zéro), vraie valeur marginale des unités survivantes ($\approx 2,65$ pts/u quand 1 planète $= 10$ pts), conservation globale de la tolérance et portée à 2 sauts.
+  3. **Recherche hybride temps réel (28 ms/tour, horloge lancée après lecture)** :
+     - 4 passes de réponse mutuelle moi $\leftrightarrow$ adversaire (équilibre empirique) avec hypothèses explicites « Rush 5 unités sur pont / frontière disputée (+ spread arrière) » et score robuste ($0,66 \times \text{moyenne} + 0,34 \times \text{pire cas}$).
+     - Énumération combinatoire exhaustive des multi-ensembles de 5 unités sur les $K$ meilleures planètes $\times$ propagations + coups « Tremplin » (`5 sur pont/hub + spread base`), suivie d'un Hill Climbing déterministe puis stochastique sur **toutes** les planètes atteignables.
+     - **Beam Search à 2 tours d'horizon (2-ply)** sur le faisceau `TopKeep` des 14 à 20 meilleurs coups distincts.
 
-## Comment le bot joue
+## Progression mesurée des versions C++ (arbitre local, 26 vraies cartes × 2 places = 52 parties)
 
-- **v1 :** distances entre toutes les paires de planètes au tour 1, puis à chaque tour : potentiel gravitationnel, 5
-  placements gloutons (capture à 1 unité près, défense des planètes menacées ou érodées, préparation des hubs, plus
-  0,6 × le potentiel normalisé), et une propagation si elle prend des voisines.
-- **v2 :** plans complets (5 placements + propagation, et « 5 sur un hub puis propagation depuis lui ») notés
-  après simulation de l'érosion. Moins bonne que la v1.
+| Duel | Victoires | Défaites | Nuls | Écart moyen (planètes) |
+|---|---|---|---|---|
+| **v10** contre **Bakugo2256 v3** (33,21 pts) | **39** | 11 | 2 | **+9,67** |
+| **v10** contre **simply_ablaye v6** | **50** | 1 | 1 | **+21,37** |
+| **v10** contre **simply_ablaye v8** (`UNITW=3`) | **46** | 2 | 4 | **+18,35** |
+| **v10** contre **Sembene v7** (Java) | **51** | 0 | 1 | **+26,65** |
+| **v10** contre **v9** | **33** | 14 | 5 | **+9,58** |
+| **v8** contre **Bakugo2256 v2** | **45** | 4 | 3 | **+21,35** |
+| **v6** contre **simply_ablaye v5** | **51** | 1 | 0 | **+26,58** |
 
-## Ce qui a marché
+## Tests en ligne contre le Top 5 mondial (avant soumission de v10)
 
-| Version | Changement | Effet mesuré |
+| Adversaire (rang au moment du test) | Résultat v10 | Score (planètes) |
 |---|---|---|
-| v1 | gravitation + glouton | gagne 28-0 contre le bot par défaut ; 1 victoire sur 4 contre le top 3 (23-16 contre le 3e, 17-19 contre le 1er) |
+| `N/A` (**1er mondial**, `6952792`) | **Victoire** | **18 - 16** |
+| `We are soo back` (**co-1er mondial**, `6951910`) | Défaite d'1 planète (et 18-18 gagné en v8) | 17 - 18 |
+| `Outliers` (**3e mondial**, `6953155`) | **Victoire** | **17 - 6** |
+| `DevFuture` (**2e/3e mondial**, `6952519`) | Défaite (et 23-5 gagné en v8) | 16 - 22 |
+| `thing` (**5e/6e mondial**, `6953275`) | **Victoire (1er au tie-break)** | **19 - 19** |
 
-## Ce qui n'a pas marché
+## Ce qui a marché (et pourquoi)
 
-| Version | Essai | Pourquoi ça n'a pas marché |
+| Version | Changement clé | Effet mesuré |
 |---|---|---|
-| v2 | plans complets notés après érosion | 0 victoire sur 4 contre le top 3 : pas de modèle de l'adversaire, et la note pousse à empiler |
-| v1/v2 | une égalité laisse la planète à l'ancien propriétaire | faux : une égalité ne donne la planète à personne (découverte de simply_ablaye) |
+| v4 (C++) | Centralité de Brandes (ponts) + Gravitation $M/(1+d)^2$ + combinatoire $K=9$ + hill climbing | +16,25 contre Sembene v4, +20,00 contre Bakugo2256 v1 |
+| v5 | Double raffinement mutuel 4-passes (adversaire $\leftrightarrow$ nous) + pénalité fragilité d'érosion | +21,65 contre v4, 49/52 contre Sembene v4 et Bakugo2256 v1 |
+| v6 | **Beam 2-ply (`score2Ply`)** + coups « Tremplin » (`5 sur pont + spread base`) | 51/52 (+26,58) contre simply_ablaye v5, 52/52 contre Sembene v5 |
+| v8 | Économie d'unités + hypothèses adverses « 5 sur pont » + robustesse moyenne/pire cas | +5,44 contre v6, +21,35 contre Bakugo2256 v2, 18-18 (gagné) contre `We are soo back` |
+| v9 | Conservation globale de la tolérance + bonus de portée à 2 sauts | +0,38 contre v8, 46/52 contre Bakugo2256 v2 |
+| **v10** | **Cascade d'érosion sur 3 tours dans l'éval + vraie valeur des unités survivantes (2,65 pts/u)** | **+9,58 contre v9, 39/52 (+9,67) contre Bakugo2256 v3, bat le #1 mondial `N/A` 18-16** |
 
-## Comparatif de complexité et de vitesse (2026-12-03)
+## Prochaines pistes (issues de `guide_algos_bot_programming.md`)
 
-Mesuré sur la même entrée : 90 planètes, 200 arêtes (le pire cas des contraintes), 10 tours, sur un Mac. Une
-« simulation » = un tour complet simulé (placements, propagations, érosion) puis noté.
-
-| Bot | Recherche | Coût d'une simulation | Tour 1 | Tours suivants | Simulations par tour |
-|---|---|---|---|---|---|
-| alioukun v1 (Python) | aucune : heuristique (gravitation) + glouton | pas de simulation | 1,3 ms | 1,3 ms | 0 |
-| simply_ablaye v3 (C++) | hill climbing aléatoire, 2 allers-retours moi / adversaire | O(P + E) pour le tour + 2 BFS O(P + E) pour le territoire | 300 ms (budget) | 30 ms (budget) | ~14 200 |
-| Sembene v4 (Java) | toutes les répartitions des 5 unités sur les 7 meilleures planètes (C(11,5) = 462), × propagations, × 3 coups adverses prédits, + la même recherche vue de l'adversaire | O(P + E) + copie de l'état + 2 BFS | 286 ms (budget) | 38 ms (budget) | ~9 500 |
-
-**Complexité par tour** (P planètes, E arêtes, S simulations) :
-
-- **alioukun v1 :** O(P²) pour le potentiel (≈ 8 000 opérations), plus O(5 · P · degré) pour le glouton. Les
-  distances entre toutes les paires coûtent O(P · (P + E)) une seule fois au tour 1. Horizon 0 : aucune
-  anticipation et aucun modèle de l'adversaire.
-- **simply_ablaye v3 :** O(S · (P + E)) avec S réglé par le temps (anytime). Il explore beaucoup de coups (≈ 2 µs
-  par simulation en C++) mais au hasard. Horizon 1 tour, contre un coup adverse prédit par la même recherche.
-- **Sembene v4 :** O(462 · (1 + nombre de propagations) · 3 · (P + E)). L'énumération est exhaustive mais limitée
-  aux 7 planètes candidates qu'il juge les meilleures (≈ 4 µs par simulation en Java). Horizon 1 tour, moyenne sur
-  3 coups adverses prédits.
-
-**Ce qu'on en retient :**
-
-- Les deux bots de l'équipe font une recherche d'1 tour avec simulation exacte et prédiction du coup adverse ; mon
-  v1 n'en fait pas. Python est environ 50 fois plus lent que le C++ : quelques centaines de simulations par tour au
-  mieux, ce qui ne suffit pas. **Il ne faut pas continuer en Python.**
-- Les deux s'arrêtent sur un budget de temps (30 et 38 ms sur 50). METHODE.md dit que les serveurs sont plus lents :
-  la marge de Sembene (12 ms, avec le ramasse-miettes de Java) est plus juste que celle de simply_ablaye (20 ms).
-- La gravitation est un **territoire pondéré par la distance** : le territoire des deux autres compte 1 pour toute
-  planète plus proche de nous, quelle que soit la distance. Prochain essai : remplacer ce +1 par une attraction
-  m / (1 + d)² dans l'évaluation C++ de simply_ablaye v3, et comparer avec l'arbitre local de Sembene.
+1. **SM-MCTS / DUCB & CFR+ (Regret Matching)** sur la matrice de gains $K \times M$ à profondeur 2-3 entre nos meilleurs candidats et les meilleurs candidats adverses : remplace les poids fixes d'hypothèses par un vrai **équilibre de Nash** en coups simultanés sur les batailles de ponts.
+2. **Recuit Simulé (Simulated Annealing) + Table Tabou** dans la phase de mutation + calibrage à budget fixe de simulations (`SIMCAP` réaliste serveur CodinGame).
+3. **SPSA / Self-Play Offline** sur les 75+ cartes réelles pour calibrer finement les poids de la LFA (`unitW`, `gravW`, `tolW`, `reachW`, ratio pré-érosion / post-érosion).
 
 ## Outils
 
-- `outils/gen.py <graine>` : génère une entrée au hasard de 90 planètes et 200 arêtes (graphe connexe + 10 tours
-  d'états au hasard) pour mesurer le temps par tour d'un bot.
+- `outils/ref.py "cmdA" "cmdB" --maps maps.json [--jobs 6]` : arbitre local générique (accepte C++, Java, Python).
+- `outils/extract_maps.py raw_*.log > maps.json` : extrait et dédoublonne les graphes réels depuis les logs.
+- `outils/gen.py <graine>` : générateur de graphe maximal (90 planètes, 200 arêtes) pour benchmark de vitesse.
